@@ -158,14 +158,14 @@ My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제�
 
 ## 배포
 
-Vercel 프로젝트 `v`에 정적 결과물(`build/`)을 배포합니다. `main`에 병합하면 프로덕션에 배포됩니다(PR 미리보기는 아래처럼 꺼 둠). 배치도 편집 주소는 `vercel.json`의 `routes`로 `spa.html`을 내려 주고, 없는 주소는 같은 내용의 `404.html`을 404 상태로 내려 줘 앱의 오류 화면이 뜹니다. Vercel이 Svelte를 감지하면 없는 주소에 `index.html`을 내려 주므로, `rewrites` 대신 끝에 404를 명시한 `routes`를 씁니다. `routes`를 쓰면 `headers`를 함께 쓸 수 없어, 응답 헤더도 `continue: true`인 경로로 붙입니다.
+Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물(`build/`)을 배포합니다(2026-12-06 Vercel에서 옮김). `main`에 병합하면 `.github/workflows/deploy.yml`이 빌드해 `wrangler pages deploy`로 올립니다. 배치도 편집 주소는 `static/_redirects`의 `/plans/* /spa 200`으로 `spa.html`을 내려 주고, 없는 주소는 Pages가 같은 내용의 `404.html`을 404 상태로 내려 줘 앱의 오류 화면이 뜹니다. 응답 헤더는 `static/_headers`입니다. 규칙을 바꾸면 `npx wrangler pages dev build`로 확인합니다.
 
 | 경로                                                        | 헤더                                                                                                                                                                                 |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 모든 응답                                                   | `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` |
 | `/_app/immutable/*` (이름에 해시가 있는 파일)               | `Cache-Control: public, max-age=31536000, immutable`                                                                                                                                 |
 | `/fonts/*`, `/brand/*`, 아이콘, `og-image.jpg`              | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (파일을 바꾸면 하루 안에 새 파일로 바뀜. 급하면 이름을 바꿈)                                                   |
-| HTML, `service-worker.js`, `manifest.webmanifest` 등 나머지 | Vercel 기본값(`max-age=0, must-revalidate`): 매번 새 버전인지 확인                                                                                                                   |
+| HTML, `service-worker.js`, `manifest.webmanifest` 등 나머지 | Cloudflare Pages 기본값(`max-age=0, must-revalidate`): 매번 새 버전인지 확인                                                                                                         |
 
 ## 보안 (CSP)
 
@@ -221,7 +221,7 @@ Svelte 컴파일러의 접근성 경고는 `eslint-plugin-svelte`의 `svelte/val
 
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록은 모으지 않습니다. 오류에 붙는 콜백 인수, Error가 아닌 일반 객체로 거부된 Promise의 필드 값(`extra.__serialized__`), 주소의 `#` 뒤도 보내기 전에 지웁니다. Sentry를 받기 전에 난 오류는 20개까지 모아 두었다가 처리되지 않은 오류로 보냅니다.
 - 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 31 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
-- 브라우저 오류만 모읍니다. 서버에서 난 오류는 호스팅(Vercel 등)의 로그로 확인합니다.
+- 브라우저 오류만 모읍니다. 서버에서 난 오류는 호스팅의 로그로 확인합니다.
 
 ## 의존성 갱신 (Dependabot)
 
@@ -229,4 +229,4 @@ Svelte 컴파일러의 접근성 경고는 `eslint-plugin-svelte`의 `svelte/val
 
 ## PR 미리보기 배포
 
-Vercel의 하루 배포 한도를 아끼려고 PR 미리보기 배포를 껐습니다(`vercel.json`의 `git.deploymentEnabled`). `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 그 브랜치를 `deploymentEnabled`에 잠시 넣습니다.
+PR 미리보기 배포는 없습니다. `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 이 Mac에서 `npx wrangler pages deploy build --project-name v-ryushin01 --branch <브랜치>`로 올립니다.

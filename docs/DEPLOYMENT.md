@@ -4,16 +4,16 @@
 
 ## 환경
 
-| 환경     | 주소                                                                     | 배포 방식                                                                |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| 운영     | https://v-ryushin01.vercel.app/                                          | Vercel 프로젝트 `v`, 정적 결과물 `build/`. `main`만 배포                 |
-| 미리보기 | 없음                                                                     | PR 미리보기는 끔(`vercel.json`의 `git.deploymentEnabled`: `main`만 true) |
-| 로컬     | http://localhost:5173(`pnpm dev`), http://localhost:4173(`pnpm preview`) | -                                                                        |
+| 환경     | 주소                                                                     | 배포 방식                                                                                  |
+| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 운영     | https://v-ryushin01.pages.dev/                                           | Cloudflare Pages 프로젝트 `v-ryushin01`, 정적 결과물 `build/`. `main`만 배포(`deploy.yml`) |
+| 미리보기 | 없음                                                                     | PR 미리보기는 없음(배포 워크플로가 `main`에서만 돎)                                        |
+| 로컬     | http://localhost:5173(`pnpm dev`), http://localhost:4173(`pnpm preview`) | -                                                                                          |
 
-- 빌드는 `pnpm build`(`vite build && cp build/spa.html build/404.html`), 결과 폴더는 `build/`입니다(`vercel.json`).
+- 빌드는 `pnpm build`(`vite build && cp build/spa.html build/404.html`), 결과 폴더는 `build/`입니다. 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`입니다.
 - 환경 변수는 `VITE_SENTRY_DSN`(선택, 공개돼도 되는 값)뿐입니다. 비밀값은 없습니다.
 - `main` 푸시에는 Ignored Build Step이 없어 문서만 바꿔도 병합하면 배포됩니다. `gear-sync.yml`이 매일 03:50(KST)에 제품이 바뀌었을 때 `main`에 커밋하므로 그때도 배포됩니다([INTEGRATION.md](INTEGRATION.md)).
-- Vercel Hobby는 계정 전체 하루 100회 배포 한도가 있어 푸시를 모읍니다.
+- 2026-12-06 Vercel(Hobby) 팀이 무료 사용량 초과로 멈춰 Cloudflare Pages로 옮겼습니다. Actions가 막히면 이 Mac에서 `pnpm build && npx wrangler pages deploy build --project-name v-ryushin01 --branch main`으로 올립니다.
 
 ## 배포 전 점검
 
@@ -25,10 +25,10 @@
 ## 배포 뒤 확인
 
 - 운영 주소의 첫 화면, `/plans/<id>`(편집), `/shared`(공유), 없는 주소(404 상태의 오류 화면)가 기대대로인지 확인합니다.
-- 배포가 READY인지 병합 커밋 기준으로 확인합니다(Vercel 대시보드 또는 API).
+- 배포가 READY인지 병합 커밋 기준으로 확인합니다(`gh run list -w deploy.yml`, Cloudflare Pages 배포 목록).
 
 ## 되돌리기
 
-1. Vercel 대시보드에서 직전 정상 배포를 프로덕션으로 되돌립니다(Instant Rollback).
+1. Cloudflare 대시보드(Workers & Pages → `v-ryushin01` → Deployments)에서 직전 정상 배포를 Rollback으로 되돌립니다.
 2. 코드로 되돌릴 때는 문제 커밋을 `git revert`한 PR을 만들어 병합합니다. 새 병합이 새 배포를 만듭니다.
 3. 한도(하루 100회)에 막혀 배포가 안 되면 그날은 병합·릴리스까지만 하고 다음 날 운영에 반영합니다.

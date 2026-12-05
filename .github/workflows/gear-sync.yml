@@ -17,6 +17,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     steps:
       # 다른 브랜치에서 수동으로 돌려도 그 브랜치 커밋이 main에 섞이지 않게 늘 main을 받습니다.
       - uses: actions/checkout@v7
@@ -55,3 +57,10 @@ jobs:
           git add -A src static
           git commit -m "chore: 쇼핑몰 제품 동기화"
           git push origin HEAD:main
+
+  # GITHUB_TOKEN으로 올린 커밋은 push 이벤트를 만들지 않아, 반영했으면 배포 워크플로를 직접 부릅니다.
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

@@ -6,7 +6,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 
 - 책상·모니터·PC·게임기·의자·TV·오디오·콘센트를 실제 cm 크기로 방에 배치하고 겹침·동선·시청 거리·전력을 점검하는 웹 앱입니다. 서버 없이 브라우저 IndexedDB에만 저장하는 포트폴리오 프로젝트입니다.
 - 화면 축: 배치도 웹 앱(첫 화면·편집·공유 보기). 로그인 없음.
-- 운영: https://v-ryushin01.vercel.app/ (첫 화면의 **예시로 시작하기**).
+- 운영: https://v-ryushin01.pages.dev/ (첫 화면의 **예시로 시작하기**).
 
 ## 2. 기술 스택과 구조
 
@@ -79,8 +79,8 @@ pnpm dev   # http://localhost:5173
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `v`(정적 결과물 `build/`). **main만 배포**하고 PR 미리보기는 끔(`vercel.json`의 `git.deploymentEnabled`). Ignored Build Step이 없어 문서만 바꿔도 병합하면 배포됩니다. Vercel Hobby는 계정 전체 하루 100회 한도라 푸시를 모읍니다.
-- 라우팅·응답 헤더는 `vercel.json`의 `routes`로 둡니다(`headers`와 함께 쓸 수 없음, 끝에 404를 명시).
+- Cloudflare Pages 프로젝트 `v-ryushin01`(정적 결과물 `build/`, 2026-12-06 Vercel에서 옮김). **main만 배포**합니다: `.github/workflows/deploy.yml`이 `pnpm build` 뒤 `wrangler pages deploy`(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). 매일 동기화(`gear-sync.yml`)는 커밋했을 때 배포 워크플로를 직접 부릅니다.
+- 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`(`/plans/*` → `spa.html`)에 둡니다. `/shared`는 `shared.html`이, 없는 주소는 `404.html`이 그대로 나갑니다.
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 금액은 가상 데이터입니다.
 - `gear-sync.yml`: 매일 03:50(KST) My-First-Gear 쇼핑몰 피드(`/feed/gear.json`)를 받아 없는 제품을 카탈로그에 들이고, 바뀌면 `pnpm fonts`·`check`·`test` 뒤 main에 올립니다(→ 운영 배포).
 - 배포 뒤 운영 주소·공유·편집 화면이 200인지 확인합니다.
@@ -91,9 +91,9 @@ pnpm dev   # http://localhost:5173
 ## 8. 보안·주의사항
 
 - 비밀값·`.env`(`.env.local` 포함)를 커밋하지 않습니다. 유료 API 키를 쓰지 않습니다.
-- **먼저 묻기:** 새 런타임 의존성 추가, 빌드·배포 설정(`vite.config.ts`, `vercel.json`, 워크플로) 변경.
+- **먼저 묻기:** 새 런타임 의존성 추가, 빌드·배포 설정(`vite.config.ts`, `static/_headers`·`_redirects`, 워크플로) 변경.
 - **절대 금지:** 비밀값을 `VITE_*` 변수에 넣기(`VITE_SENTRY_DSN`처럼 공개돼도 되는 값만), `.env` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main` 직접 푸시(`gear-sync.yml` 제외).
-- 보안 헤더(`vercel.json`)와 해시 방식 CSP를 유지합니다. E2E가 `securitypolicyviolation`이 없는지 확인합니다.
+- 보안 헤더(`static/_headers`)와 해시 방식 CSP를 유지합니다. E2E가 `securitypolicyviolation`이 없는지 확인합니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼은 모으지 않습니다.
 - 운영 주소가 바뀌면 `shared/config`의 `SITE.url`, `static/robots.txt`, `static/sitemap.xml`을 함께 고칩니다.
 - 쇼핑몰에서 판매를 마친 제품도 카탈로그에 남깁니다(이미 놓은 배치도가 열리도록). `src/entities/plan/model/sync/shop-feed.ts`는 동기화 스크립트가 만드는 파일입니다.

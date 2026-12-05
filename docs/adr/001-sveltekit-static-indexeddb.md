@@ -14,7 +14,7 @@
 
 ## 3. 결정
 
-- Svelte 5(runes)와 SvelteKit 3 + `adapter-static`으로 정적 결과물(`build/`)을 만들고 Vercel에 배포합니다. 편집·공유 주소는 `spa.html`로, 없는 주소는 `404.html`로 응답합니다.
+- Svelte 5(runes)와 SvelteKit 3 + `adapter-static`으로 정적 결과물(`build/`)을 만들고 Vercel에 배포합니다(2026-12-06부터 Cloudflare Pages, 주소 규칙은 `static/_redirects`). 편집·공유 주소는 `spa.html`로, 없는 주소는 `404.html`로 응답합니다.
 - 배치도·내 제품은 브라우저 IndexedDB에만 저장하고, 공유는 서버 없이 링크 안에 담습니다.
 - 서비스 워커로 앱 파일을 저장해 오프라인에서도 동작합니다(PWA).
 - FSD v2.1을 Steiger로 검사하고, 상태는 class 기반 `$state`·`$derived`를 씁니다.
