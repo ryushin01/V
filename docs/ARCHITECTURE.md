@@ -2,7 +2,7 @@
 
 ## 시스템 개요
 
-서버가 없는 정적 웹 앱입니다. SvelteKit 3 + `adapter-static`이 `build/`를 만들고(Vercel 배포), 브라우저에서 Svelte 5(runes)가 SVG 2D 편집기를 그립니다. 배치도는 IndexedDB에만 저장합니다.
+서버가 없는 정적 웹 앱입니다. SvelteKit 3 + `adapter-static`이 `build/`를 만들고(Cloudflare Pages 배포), 브라우저에서 Svelte 5(runes)가 SVG 2D 편집기를 그립니다. 배치도는 IndexedDB에만 저장합니다.
 
 | 주소          | 화면                                          |
 | ------------- | --------------------------------------------- |
@@ -36,7 +36,7 @@
 
 ## 배포 구조
 
-Vercel 프로젝트 `v`에 정적 결과물을 `main` 병합 때만 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md).
+Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물을 `main` 병합 때만 배포합니다. 자세히는 [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 결정 기록
 

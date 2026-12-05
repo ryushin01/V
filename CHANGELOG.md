@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 1.4.7 - 2026-12-06
+
+운영 배포를 Vercel에서 Cloudflare Pages로 옮겼습니다. Vercel 팀이 무료 사용량을 넘겨 모든 프로젝트가 멈췄기 때문입니다(2027-01-05까지). 화면과 기능은 그대로입니다.
+
+- 운영 주소: https://v-ryushin01.pages.dev/ (사이트맵·robots·문서의 옛 `*.vercel.app` 주소를 바꿈)
+- 배포: `.github/workflows/deploy.yml`이 `main` 푸시 때 `pnpm build` 뒤 `wrangler pages deploy`로 올림. 매일 쇼핑몰 동기화(`gear-sync.yml`)는 반영했을 때 배포 워크플로를 직접 부름
+- `vercel.json`의 `routes`를 옮김: 응답 헤더(`frame-ancestors`·X-Frame-Options·Permissions-Policy·COOP·캐시)는 `static/_headers`, 배치도 편집 주소(`/plans/*` → `spa.html`)는 `static/_redirects`. `/shared`·없는 주소(`404.html`)는 Pages 기본 동작과 같음(`wrangler pages dev`로 확인)
+- `vercel.json` 제거
+- 알려진 문제: 매일 동기화가 받는 My-First-Gear 쇼핑몰 피드도 Vercel이라 멈춰 있어, 그동안 동기화는 받지 못하고 기존 목록을 둠
+
 ## 1.4.6 - 2026-12-05
 
 커밋 전 검사와 CSS 린트(Stylelint), 운영 문서를 더했습니다. 화면과 기능은 그대로입니다.

@@ -12,7 +12,7 @@ V는 실행 중에 바깥 API·CDN·분석 도구를 부르지 않습니다. 아
 | 반영      | V에 없는 제품만 카탈로그 항목으로 만듭니다(`from-shop.ts`). 판매를 마친 제품도 남겨 이미 놓은 배치도가 열립니다 |
 
 - 받은 값은 정해 둔 필드만 골라 검사하고, 하나라도 어긋나면 파일을 바꾸지 않고 실패합니다. 배치도에 놓을 수 없는 상품(CPU, 자동차 등)은 저장하지 않습니다(`PLACEABLE` 카테고리만).
-- 바뀐 게 있으면 `pnpm fonts`(새 한글 글꼴 조각)·`pnpm typecheck`·`pnpm test`를 거쳐 `main`에 `chore: 쇼핑몰 제품 동기화`로 올리고, 그러면 Vercel이 운영에 배포합니다.
+- 바뀐 게 있으면 `pnpm fonts`(새 한글 글꼴 조각)·`pnpm typecheck`·`pnpm test`를 거쳐 `main`에 `chore: 쇼핑몰 제품 동기화`로 올리고, 그러면 배포 워크플로가 Cloudflare Pages 운영에 배포합니다.
 - 받기에 실패하면 스냅샷을 그대로 둡니다. 로컬에서는 `node scripts/sync-shop-feed.mjs --from 파일.json`으로 파일에서 읽을 수 있습니다.
 
 ## V가 쇼핑몰에 내주는 목록

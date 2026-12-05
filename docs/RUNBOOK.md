@@ -1,15 +1,15 @@
 # 운영 런북
 
-운영은 Vercel의 정적 사이트(https://v-ryushin01.vercel.app/)입니다. 서버·DB가 없어 운영 문제는 배포 실패, 쇼핑몰 제품 동기화 실패, 배포 직후 옛 화면, 브라우저 저장소 문제로 한정됩니다.
+운영은 Cloudflare Pages의 정적 사이트(https://v-ryushin01.pages.dev/)입니다. 서버·DB가 없어 운영 문제는 배포 실패, 쇼핑몰 제품 동기화 실패, 배포 직후 옛 화면, 브라우저 저장소 문제로 한정됩니다.
 
 ## 확인할 곳
 
-| 무엇               | 어디서                                                              |
-| ------------------ | ------------------------------------------------------------------- |
-| 배포 상태          | Vercel 프로젝트 `v`의 배포 목록(병합 커밋 기준 READY)               |
-| 운영 응답          | `curl -I https://v-ryushin01.vercel.app/`, `/plans/<id>`, `/shared` |
-| CI·동기화 워크플로 | `gh run list`(CI, **쇼핑몰 제품 동기화**), `gh pr checks`           |
-| 브라우저 오류      | Sentry(`VITE_SENTRY_DSN`을 빌드에 넣었을 때만)                      |
+| 무엇               | 어디서                                                                 |
+| ------------------ | ---------------------------------------------------------------------- |
+| 배포 상태          | `gh run list -w deploy.yml`과 Cloudflare Pages `v-ryushin01` 배포 목록 |
+| 운영 응답          | `curl -I https://v-ryushin01.pages.dev/`, `/plans/<id>`, `/shared`     |
+| CI·동기화 워크플로 | `gh run list`(CI, **쇼핑몰 제품 동기화**), `gh pr checks`              |
+| 브라우저 오류      | Sentry(`VITE_SENTRY_DSN`을 빌드에 넣었을 때만)                         |
 
 ## 심각도
 

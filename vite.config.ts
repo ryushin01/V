@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => {
 				},
 				adapter: adapter({ fallback: 'spa.html' }),
 				// 미리 그린 페이지와 대체 페이지(spa.html)마다 <meta>로 들어갑니다. frame-ancestors처럼
-				// <meta>에서 쓸 수 없는 것은 vercel.json의 응답 헤더로 보냅니다.
+				// <meta>에서 쓸 수 없는 것은 static/_headers(Cloudflare Pages)의 응답 헤더로 보냅니다.
 				csp: {
 					mode: 'hash',
 					directives: {
