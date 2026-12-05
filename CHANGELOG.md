@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 1.4.8 - 2026-12-06
+
+My-First-Gear 쇼핑몰이 Cloudflare로 옮겨 가 주소가 바뀌었습니다.
+
+- 매일 동기화가 받는 상품 피드와 "쇼핑몰에서 보기" 링크를 새 주소 `https://my-first-gear-ryushin01.ryushin01.workers.dev`로 바꿈(`scripts/sync-shop-feed.mjs`, `src/entities/plan/model/sync/feeds.ts`, 문서). 1.4.7에서 알린 "동기화가 받지 못함" 문제가 풀림
+
 ## 1.4.7 - 2026-12-06
 
 운영 배포를 Vercel에서 Cloudflare Pages로 옮겼습니다. Vercel 팀이 무료 사용량을 넘겨 모든 프로젝트가 멈췄기 때문입니다(2027-01-05까지). 화면과 기능은 그대로입니다.
