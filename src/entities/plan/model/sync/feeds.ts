@@ -4,7 +4,7 @@
  * 모양을 바꾸면 version을 올리고 쇼핑몰 쪽(packages/catalog/src/sync)도 함께 바꿉니다.
  */
 
-export const SHOP_URL = 'https://my-first-gear-ryushin01.vercel.app';
+export const SHOP_URL = 'https://my-first-gear-ryushin01.ryushin01.workers.dev';
 
 /** 쇼핑몰 상품 화면 주소입니다. 피드의 주소를 그대로 쓰지 않고 slug로 만듭니다. */
 export function shopProductUrl(slug: string): string {

@@ -108,7 +108,7 @@
 
 ## 쇼핑몰에서 가져온 제품 (2026-11-20)
 
-My-First-Gear 쇼핑몰의 상품 목록(`https://my-first-gear-ryushin01.vercel.app/feed/gear.json`)에서 V에 없는 제품을 가져옵니다(`src/entities/plan/model/sync`). 쇼핑몰 slug나 쇼핑몰이 적어 둔 별칭이 V 모델 id와 같으면 같은 제품으로 보고 가져오지 않습니다.
+My-First-Gear 쇼핑몰의 상품 목록(`https://my-first-gear-ryushin01.ryushin01.workers.dev/feed/gear.json`)에서 V에 없는 제품을 가져옵니다(`src/entities/plan/model/sync`). 쇼핑몰 slug나 쇼핑몰이 적어 둔 별칭이 V 모델 id와 같으면 같은 제품으로 보고 가져오지 않습니다.
 
 - **크기:** 쇼핑몰이 놓는 자리(가로·세로)를 알려 준 상품(신디사이저, 케이스, 책상 등)은 그 값을 씁니다. 모르는 상품은 종류별 흔한 크기로 정하고 `dimsBasis: 'estimate'`로 표시합니다. 모니터는 화면 크기와 비율로 가로 길이를 계산합니다(16:9 0.872, 21:9 0.919, 32:9 0.963 × 대각선 + 베젤 2cm, 곡면은 실제보다 조금 넓게 나옵니다).
 - **전력:** 쇼핑몰에는 소비 전력이 없어 종류별 추정값(`wattsBasis: 'estimate'`)을 씁니다. 모니터 45·70·120W(30·40인치 기준), 스피커 30W, 게임기 200W, 노트북 65W, PC 550W 등입니다. 전력 점검에 쓰기 전에 실제 제품을 확인하세요.

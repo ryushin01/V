@@ -11,7 +11,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const FEED_URL =
-	process.env.SHOP_FEED_URL ?? 'https://my-first-gear-ryushin01.vercel.app/feed/gear.json';
+	process.env.SHOP_FEED_URL ??
+	'https://my-first-gear-ryushin01.ryushin01.workers.dev/feed/gear.json';
 
 /** 배치도에 놓을 수 있는 쇼핑몰 카테고리. from-shop.ts의 BASES와 같게 둡니다. */
 export const PLACEABLE = new Set([
