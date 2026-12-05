@@ -15,8 +15,9 @@
 	--accent: #ff3131;
 	--accent-deep: #c62828;
 	--ok: #1b6e3c;
+
 	/* 테마와 상관없이 흰색이어야 하는 곳(홈 인트로의 삼각형) */
-	--white: #ffffff;
+	--white: #fff;
 	--crosshair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M53 60h15M60 53v15' stroke='%230a0a0a' stroke-opacity='0.22'/%3E%3C/svg%3E");
 	--noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)'/%3E%3C/svg%3E");
 	--noise-blend: multiply;
@@ -29,13 +30,13 @@
 	--font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', system-ui, sans-serif;
 	--font-sans: 'IBM Plex Sans KR', var(--font-korean);
 	--font-display:
-		'Bodoni Moda Variable', 'Noto Serif KR', 'Bodoni 72', Didot, 'AppleMyungjo', 'Batang',
+		'Bodoni Moda Variable', 'Noto Serif KR', 'Bodoni 72', didot, 'AppleMyungjo', 'Batang',
 		'Noto Serif CJK KR', serif;
 	--font-mono:
-		'IBM Plex Mono', 'Nanum Gothic Coding', ui-monospace, 'SF Mono', Menlo, Consolas, 'D2Coding',
+		'IBM Plex Mono', 'Nanum Gothic Coding', ui-monospace, 'SF Mono', menlo, consolas, 'D2Coding',
 		'Apple SD Gothic Neo', 'Malgun Gothic', monospace;
-
 	--ease: cubic-bezier(0.23, 1, 0.32, 1);
+
 	/* HUD 상자처럼 각지게: 사진·입력 칸 모서리를 둥글리지 않습니다 */
 	--radius-media: 0px;
 	--radius-field: 0px;
@@ -52,7 +53,7 @@
 		--paper: #050505;
 		--paper-2: #111113;
 		--ink: #f5f5f2;
-		--ink-2: #bbbbbb;
+		--ink-2: #bbb;
 		--steel: #9a9aa2;
 		--line: #f5f5f22e;
 		--tick: #f5f5f266;
@@ -62,6 +63,7 @@
 		--ok: #6fd69a;
 		--crosshair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M53 60h15M60 53v15' stroke='%23ffffff' stroke-opacity='0.2'/%3E%3C/svg%3E");
 		--noise-blend: overlay;
+
 		color-scheme: dark;
 	}
 }
@@ -70,7 +72,7 @@
 	--paper: #050505;
 	--paper-2: #111113;
 	--ink: #f5f5f2;
-	--ink-2: #bbbbbb;
+	--ink-2: #bbb;
 	--steel: #9a9aa2;
 	--line: #f5f5f22e;
 	--tick: #f5f5f266;
@@ -80,6 +82,7 @@
 	--ok: #6fd69a;
 	--crosshair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M53 60h15M60 53v15' stroke='%23ffffff' stroke-opacity='0.2'/%3E%3C/svg%3E");
 	--noise-blend: overlay;
+
 	color-scheme: dark;
 }
 
@@ -98,6 +101,7 @@
 	--ok: #8be0ae;
 	--crosshair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M53 60h15M60 53v15' stroke='%23eaf2ff' stroke-opacity='0.24'/%3E%3C/svg%3E");
 	--noise-blend: overlay;
+
 	color-scheme: dark;
 }
 
@@ -108,7 +112,7 @@
 }
 
 html {
-	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
@@ -151,7 +155,7 @@ body::after {
 }
 
 /* 오른쪽 눈금이 보이는 환경에서만 기본 스크롤바를 대신합니다. */
-@media (min-width: 768px) and (hover: hover) {
+@media (width >= 768px) and (hover: hover) {
 	html.has-scale {
 		scrollbar-width: none;
 	}

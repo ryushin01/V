@@ -112,7 +112,7 @@
 		opacity: 1;
 	}
 
-	@media (max-width: 767px), (hover: none) {
+	@media (width <= 767px), (hover: none) {
 		.scale {
 			display: none;
 		}

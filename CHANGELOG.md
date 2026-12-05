@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 1.4.6 - 2026-12-05
+
+커밋 전 검사와 CSS 린트(Stylelint), 운영 문서를 더했습니다. 화면과 기능은 그대로입니다.
+
+- 도구: husky + lint-staged(바뀐 파일에만 ESLint·Stylelint `--fix`와 Prettier), Stylelint(`stylelint-config-standard` + `stylelint-config-html/svelte`로 `.svelte`의 `<style>`까지, 클래스 이름은 kebab-case·BEM 허용, `:global` 허용, `pnpm lint:css`와 `pnpm check static`)
+- CSS 정리(보이는 결과는 같음): 색·미디어 쿼리 표기, 세부도가 낮은 규칙을 앞으로 옮김(같은 속성을 겹치지 않음)
+- 문서: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/001-sveltekit-static-indexeddb.md`, `.github/PULL_REQUEST_TEMPLATE.md`. README 문서 표와 AGENTS.md 갱신
+- README CI 배지를 `main` 기준으로(`?branch=main`)
+- 접근성 린트는 Svelte 컴파일러 접근성 경고(eslint-plugin-svelte `svelte/valid-compile`, `svelte-check`)를 이미 쓰고 있어 추가하지 않음
+
 ## 1.4.5 - 2026-12-05
 
 개발 도구가 쓰는 하위 의존성의 보안 취약점을 고친 버전으로 올렸습니다. 화면과 기능은 그대로입니다.

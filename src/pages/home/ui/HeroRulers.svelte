@@ -61,6 +61,7 @@
 	.rulers {
 		--ruler-x: 32px;
 		--ruler-y: 32px;
+
 		position: absolute;
 		inset: 0;
 		z-index: 1;
@@ -82,7 +83,7 @@
 		display: grid;
 	}
 
-	@media (max-width: 767px) {
+	@media (width <= 767px) {
 		.rulers {
 			display: none;
 		}

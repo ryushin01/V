@@ -1,16 +1,17 @@
 {
 	"name": "v",
-	"version": "1.4.5",
+	"version": "1.4.6",
 	"private": true,
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && cp build/spa.html build/404.html",
 		"preview": "vite preview --port 4173",
-		"prepare": "svelte-kit sync || echo ''",
+		"prepare": "svelte-kit sync || echo ''; husky || true",
 		"check": "node scripts/check.mjs",
 		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p src/service-worker",
 		"lint": "eslint .",
+		"lint:css": "stylelint \"**/*.{css,svelte}\"",
 		"lint:fsd": "steiger ./src",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
@@ -51,13 +52,19 @@
 		"fontverter": "2.1.0",
 		"globals": "^17.14.0",
 		"harfbuzzjs": "1.6.4",
+		"husky": "^9.1.7",
 		"jsdom": "^31.0.1",
+		"lint-staged": "^17.6.3",
+		"postcss-html": "^2.0.1",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",
 		"sirv-cli": "^3.0.1",
 		"size-limit": "^14.3.0",
 		"steiger": "^0.10.0",
 		"storybook": "^10.6.7",
+		"stylelint": "^18.2.0",
+		"stylelint-config-html": "^2.0.0",
+		"stylelint-config-standard": "^41.1.0",
 		"subset-font": "2.9.0",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.6.0",
@@ -78,5 +85,21 @@
 		"#features/*": "./src/features/*/index.ts",
 		"#entities/*": "./src/entities/*/index.ts",
 		"#shared/*": "./src/shared/*/index.ts"
+	},
+	"lint-staged": {
+		"*.{ts,js,mjs,cjs}": [
+			"eslint --fix --no-warn-ignored --max-warnings 0",
+			"prettier --write"
+		],
+		"*.svelte": [
+			"eslint --fix --no-warn-ignored --max-warnings 0",
+			"stylelint --fix --max-warnings 0",
+			"prettier --write"
+		],
+		"*.css": [
+			"stylelint --fix --max-warnings 0",
+			"prettier --write"
+		],
+		"*.{json,md,yml,yaml,html}": "prettier --write"
 	}
 }

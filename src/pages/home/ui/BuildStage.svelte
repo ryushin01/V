@@ -263,7 +263,7 @@
 		background: var(--paper);
 		box-shadow:
 			0 0 0 1px var(--line),
-			0 40px 80px -24px rgb(18 18 20 / 0.28);
+			0 40px 80px -24px rgb(18 18 20 / 28%);
 	}
 
 	svg {
@@ -314,7 +314,7 @@
 		opacity: 1;
 	}
 
-	@media (max-width: 900px) {
+	@media (width <= 900px) {
 		.stage {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto minmax(0, 1fr);

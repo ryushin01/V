@@ -211,6 +211,12 @@
 		border-radius: var(--radius-field);
 	}
 
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.625rem;
+	}
+
 	fieldset .grid {
 		width: 100%;
 	}
@@ -219,12 +225,6 @@
 		padding: 0 0.25rem;
 		font-size: 0.8125rem;
 		font-weight: 500;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.625rem;
 	}
 
 	.actions {

@@ -125,13 +125,13 @@
 		color: var(--ink);
 	}
 
-	@media (max-width: 1023px) {
+	@media (width <= 1023px) {
 		.readout {
 			display: none;
 		}
 	}
 
-	@media (max-width: 767px) {
+	@media (width <= 767px) {
 		.nav {
 			top: 0.75rem;
 			padding-inline: var(--shell);

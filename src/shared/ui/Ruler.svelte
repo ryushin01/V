@@ -150,12 +150,30 @@
 		background: transparent;
 	}
 
+	svg {
+		display: block;
+	}
+
 	.bare svg {
 		overflow: visible;
 	}
 
+	.tick {
+		fill: none;
+		stroke: var(--tick);
+		stroke-width: 1;
+		shape-rendering: crispedges;
+	}
+
 	.bare .tick {
 		stroke: var(--steel);
+	}
+
+	.label {
+		fill: var(--steel);
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.bare.x .label {
@@ -171,17 +189,6 @@
 		cursor: grabbing;
 	}
 
-	svg {
-		display: block;
-	}
-
-	.tick {
-		fill: none;
-		stroke: var(--tick);
-		stroke-width: 1;
-		shape-rendering: crispEdges;
-	}
-
 	.tick.major {
 		stroke: var(--steel);
 	}
@@ -189,13 +196,6 @@
 	.band {
 		fill: var(--accent);
 		opacity: 0.18;
-	}
-
-	.label {
-		fill: var(--steel);
-		font-family: var(--font-mono);
-		font-size: 11px;
-		font-variant-numeric: tabular-nums;
 	}
 
 	.thumb {
