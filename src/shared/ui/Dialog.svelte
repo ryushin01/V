@@ -39,7 +39,7 @@
 	}
 
 	dialog::backdrop {
-		background: rgb(0 0 0 / 0.45);
+		background: rgb(0 0 0 / 45%);
 	}
 
 	h2 {

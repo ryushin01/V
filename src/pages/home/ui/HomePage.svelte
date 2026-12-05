@@ -455,8 +455,7 @@
 		position: relative;
 		grid-column: 2;
 		grid-row: 1;
-		align-self: end;
-		justify-self: end;
+		place-self: end end;
 		z-index: 2;
 		display: grid;
 		gap: 0.5rem;
@@ -672,7 +671,7 @@
 		color: var(--ink);
 	}
 
-	@media (max-width: 767px) {
+	@media (width <= 767px) {
 		main {
 			padding-inline: var(--shell);
 		}

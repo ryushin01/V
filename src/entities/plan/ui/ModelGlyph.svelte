@@ -20,7 +20,7 @@
 <style>
 	.glyph :global(*) {
 		fill: none;
-		stroke: currentColor;
+		stroke: currentcolor;
 		stroke-width: 1.25;
 		vector-effect: non-scaling-stroke;
 	}
@@ -30,12 +30,12 @@
 	}
 
 	.glyph :global(.solid) {
-		fill: currentColor;
+		fill: currentcolor;
 		fill-opacity: 0.82;
 	}
 
 	.glyph :global(.dot) {
-		fill: currentColor;
+		fill: currentcolor;
 		stroke: none;
 		opacity: 0.55;
 	}

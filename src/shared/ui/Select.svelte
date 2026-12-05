@@ -31,6 +31,7 @@
 		--select-border: 1px;
 		--select-pad: 0.625rem;
 		--select-icon: 1rem;
+
 		display: grid;
 		align-content: start;
 		gap: 0.25rem;

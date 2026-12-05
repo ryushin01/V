@@ -136,12 +136,12 @@
 		cursor: pointer;
 	}
 
-	button:hover:not(:disabled) {
-		background: var(--paper-2);
-	}
-
 	button:disabled {
 		cursor: default;
+	}
+
+	button:hover:not(:disabled) {
+		background: var(--paper-2);
 	}
 
 	.error :global(svg),

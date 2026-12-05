@@ -80,20 +80,23 @@
 	@property --intro-a {
 		syntax: '<length>';
 		inherits: true;
-		initial-value: 0px;
+		initial-value: 0;
 	}
 
 	.intro {
 		/* 카드 둘레 여백과 모서리 */
 		--m: clamp(8px, 1.2vmin, 16px);
 		--rad: clamp(16px, 2.4vmin, 28px);
+
 		/* 처음 크기와 다 열린 크기: 두 변이 카드 아래 모서리 바깥으로 지나갈 만큼(a ≥ 폭/2 + 높이/√3) */
 		--a0: clamp(90px, 17vmin, 180px);
 		--a1: calc(50vw + 58vh + 4rem);
+
 		/* 삼각형은 테마와 관계없이 흰색, 로고는 검정입니다(HUD 개편의 종이색은 흰색이 아니라서 따로 고정). */
-		--white: #ffffff;
+		--white: #fff;
 		--card: var(--ink);
 		--open-at: 1150ms;
+
 		display: none;
 		position: fixed;
 		inset: 0;
@@ -141,6 +144,7 @@
 		--d: calc(var(--a) * 1.7321);
 		--f: calc(var(--a) * 0.14);
 		--r: calc(var(--a) * 0.12);
+
 		position: absolute;
 		inset: var(--m);
 	}
@@ -148,6 +152,7 @@
 	/* 흰 삼각형. 카드 구멍보다 1.5px 크게 그려 경계에 틈이 보이지 않게 하고, 커지기 시작하면 로고와 함께 걷힙니다. */
 	.intro__tri {
 		--a: calc(var(--intro-a) + 1.5px);
+
 		background: var(--white);
 		clip-path: polygon(calc(50% - var(--a)) 0, calc(50% + var(--a)) 0, 50% var(--d));
 		animation: intro-fade 320ms ease-in var(--open-at) both;

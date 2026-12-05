@@ -1,7 +1,7 @@
 # V - 데스크·게이밍 셋업 배치도
 
-[![CI](https://github.com/ryushin01/V/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/V/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.5-121214)
+[![CI](https://github.com/ryushin01/V/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/V/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.4.6-121214)
 ![Svelte](https://img.shields.io/badge/Svelte_5-runes-FF3E00?logo=svelte&logoColor=white)
 
 책상, 모니터, PC, 게임기, 의자, TV, 오디오, 콘센트를 실제 cm 크기로 방에 배치하고 겹침, 동선, 시청 거리, 전력을 바로 점검하는 웹 앱입니다.
@@ -116,6 +116,13 @@ src/
 | [실제 모델 카탈로그](docs/catalog.md)          | 모델별 치수·전력 기준과 출처                                                                  |
 | [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 항목별 대응                                                                         |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 물건 배치·점검·자동 저장, 탭 동기화, 서버 없는 공유 링크, JSON 내보내기와 불러오기, 전체 백업 |
+| [아키텍처](docs/ARCHITECTURE.md)               | 구성, 계층, 상태와 저장, 결정 기록(ADR)                                                       |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)         | HUD 색·글꼴·모양 토큰, 공용 컴포넌트                                                          |
+| [외부 연동](docs/INTEGRATION.md)               | 쇼핑몰 제품 목록 동기화, `/feed/gear.json`, Sentry                                            |
+| [배포](docs/DEPLOYMENT.md)                     | 환경, 배포 전 점검, 되돌리기                                                                  |
+| [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 문제별 조치                                                                        |
+| [보안 정책](SECURITY.md)                       | 제보 방법, 비밀값, CSP, 입력 검사                                                             |
+| [로드맵](ROADMAP.md)                           | 버전별 흐름과 다음 후보                                                                       |
 | [변경 기록](CHANGELOG.md)                      | 버전별 변경 사항                                                                              |
 
 ## 웹 폰트

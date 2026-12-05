@@ -104,7 +104,7 @@
 <style>
 	.glyph :global(*) {
 		fill: none;
-		stroke: currentColor;
+		stroke: currentcolor;
 		stroke-width: 1.25;
 		vector-effect: non-scaling-stroke;
 	}

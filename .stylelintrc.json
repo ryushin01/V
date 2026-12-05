@@ -1,0 +1,17 @@
+{
+	"extends": ["stylelint-config-standard", "stylelint-config-html/svelte"],
+	"rules": {
+		"selector-pseudo-class-no-unknown": [
+			true,
+			{
+				"ignorePseudoClasses": ["global"]
+			}
+		],
+		"selector-class-pattern": [
+			"^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
+			{
+				"message": "클래스 이름은 kebab-case(BEM의 __·-- 허용)여야 합니다"
+			}
+		]
+	}
+}

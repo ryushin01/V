@@ -295,7 +295,7 @@
 		line-height: 1.1;
 	}
 
-	@media (max-width: 1100px) {
+	@media (width <= 1100px) {
 		.editor {
 			display: block;
 			height: auto;
