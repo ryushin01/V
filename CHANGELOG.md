@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 1.4.11 - 2026-12-07
+
+- 폰트: 영문 큰 제목을 Libre Bodoni에서 Cormorant Upright(`@fontsource/cormorant-upright` 라틴 400·500, SIL OFL)로, 한글 큰 제목을 본명조(Noto Serif KR)에서 Diphylleia(google/fonts TTF, SIL OFL, 굵기가 하나라 500으로 선언)로 바꿈. 한글은 기존 `pnpm fonts`로 화면 글자 파일과 나머지 조각을 만듦. 더 쓰지 않는 `@fontsource-variable/libre-bodoni` 의존성과 본명조 원본·조각을 지움
+
 ## 1.4.10 - 2026-12-06
 
 - 폰트: 영문 큰 제목을 Bodoni Moda에서 Libre Bodoni(`@fontsource-variable/libre-bodoni`, SIL OFL)로 바꾸고 쓰지 않는 `@fontsource-variable/bodoni-moda` 의존성을 지움. 한글 큰 제목은 본명조 그대로(눈누 스텔라체는 라이선스에 복제·배포 금지가 있어 적용 보류)
