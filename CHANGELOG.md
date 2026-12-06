@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 1.4.9 - 2026-12-06
+
+- 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고)으로 올림(개발 도구 경로)
+- 의존성: Dependabot 갱신을 같은 내용으로 반영 — `@storybook/addon-a11y` ^10.6.7 → ^10.6.8, `@storybook/sveltekit` ^10.6.7 → ^10.6.8, `@sveltejs/kit` ^3.2.0 → ^3.4.0, `@sveltejs/vite-plugin-svelte` ^7.2.0 → ^7.3.2, `@testing-library/jest-dom` ^7.0.1 → ^8.0.0, `@testing-library/user-event` ^14.6.12 → ^14.6.13, `@vitest/coverage-v8` ^5.1.0 → ^5.1.1, `storybook` ^10.6.7 → ^10.6.8, `svelte` ^5.57.2 → ^5.59.1, `typescript-eslint` ^8.73.0 → ^8.74.0, `vitest` ^5.1.0 → ^5.1.1, `@sentry/browser` ^11.13.0 → ^11.17.0. `prettier-plugin-svelte` 4.2.0은 인라인 요소 안의 공백 서식을 바꿔 화면 띄어쓰기가 달라질 수 있어 4.1.x(`~4.1.1`)에 둠
+
 ## 1.4.8 - 2026-12-06
 
 My-First-Gear 쇼핑몰이 Cloudflare로 옮겨 가 주소가 바뀌었습니다.
