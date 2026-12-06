@@ -23,14 +23,14 @@
 	--noise-blend: multiply;
 
 	/*
-	 * 큰 제목은 영문 Bodoni Moda·한글 본명조, 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono·나눔고딕코딩입니다.
+	 * 큰 제목은 영문 Libre Bodoni·한글 본명조, 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono·나눔고딕코딩입니다.
 	 * 대체 글꼴은 웹 글꼴을 받기 전이나 받지 못할 때 같은 분위기로 보이도록 운영체제마다 있는 글꼴로 잇습니다
 	 * (제목은 디도네·명조, 본문은 한글 고딕, 라벨은 고정폭).
 	 */
 	--font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', system-ui, sans-serif;
 	--font-sans: 'IBM Plex Sans KR', var(--font-korean);
 	--font-display:
-		'Bodoni Moda Variable', 'Noto Serif KR', 'Bodoni 72', didot, 'AppleMyungjo', 'Batang',
+		'Libre Bodoni Variable', 'Noto Serif KR', 'Bodoni 72', didot, 'AppleMyungjo', 'Batang',
 		'Noto Serif CJK KR', serif;
 	--font-mono:
 		'IBM Plex Mono', 'Nanum Gothic Coding', ui-monospace, 'SF Mono', menlo, consolas, 'D2Coding',
