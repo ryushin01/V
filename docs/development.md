@@ -118,10 +118,10 @@ Feature-Sliced Design v2.1을 따르며 `pnpm lint:fsd`(Steiger)로 검사합니
 
 ## 글꼴
 
-My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제목은 Libre Bodoni(영문)와 본명조(Noto Serif KR, 한글), 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono(영문·숫자)와 나눔고딕코딩(한글)입니다. `src/app/styles/global.css`의 `--font-display`·`--font-sans`·`--font-mono`가 영문 글꼴, 한글 글꼴, 운영체제 대체 글꼴 순서입니다.
+My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제목은 Cormorant Upright(영문)와 Diphylleia(한글), 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono(영문·숫자)와 나눔고딕코딩(한글)입니다. `src/app/styles/global.css`의 `--font-display`·`--font-sans`·`--font-mono`가 영문 글꼴, 한글 글꼴, 운영체제 대체 글꼴 순서입니다.
 
-- 영문 글꼴은 Fontsource 패키지(`@fontsource-variable/libre-bodoni/wght.css`, `@fontsource/ibm-plex-mono` 400·500)를 `+layout.svelte`가 불러옵니다. 가변 글꼴의 이름은 `'Libre Bodoni Variable'`입니다.
-- 한글 글꼴 셋은 저장소에 넣어 제공합니다. 원본(woff2로 줄인 것)과 라이선스는 `scripts/fonts/<글꼴>/`, 설정은 `scripts/fonts/config.json`에 있습니다(본명조 500, IBM Plex Sans KR 400·500, 나눔고딕코딩 400). 본명조 원본은 notofonts/noto-cjk의 한국어 부분집합 OTF, 나머지는 google/fonts의 TTF입니다.
+- 영문 글꼴은 Fontsource 패키지(`@fontsource/cormorant-upright` latin 400·500, `@fontsource/ibm-plex-mono` 400·500)를 `+layout.svelte`가 불러옵니다. 글꼴 이름은 `'Cormorant Upright'`입니다.
+- 한글 글꼴 셋은 저장소에 넣어 제공합니다. 원본(woff2로 줄인 것)과 라이선스는 `scripts/fonts/<글꼴>/`, 설정은 `scripts/fonts/config.json`에 있습니다(Diphylleia 400을 500으로 선언, IBM Plex Sans KR 400·500, 나눔고딕코딩 400). 원본은 모두 google/fonts의 TTF입니다.
 - `pnpm fonts`가 글꼴마다 두 가지를 만듭니다.
   - `src/app/styles/fonts/<글꼴>.css`, `<글꼴>/<글꼴>-<굵기>-ui.woff2`: 소스(`.ts` 문자열, `.svelte`, JSON)에 쓰인 한글·기호만 담은 파일입니다. 본문 글꼴 IBM Plex Sans KR은 앞에 영문 글꼴이 없어 영문·숫자도 직접 그리므로 `config.json`의 `"ascii": true`로 소스에 쓰인 ASCII도 담습니다(1.4.2, 빼면 흔한 영문·숫자마다 조각을 받아 서비스 워커가 저장하지 않은 조각 때문에 오프라인에서 대체 글꼴로 떨어졌음). `+layout.svelte`가 불러와 첫 화면과 함께 받습니다.
   - `static/fonts/<글꼴>-rest.css`, `<글꼴>/<글꼴>-<굵기>-<번호>.woff2`: 나머지 글자를 Google Fonts 한국어 글꼴과 같은 글자 묶음으로 나눈 조각입니다. `attachRestFonts`가 페이지를 다 받고 1초 뒤 한가할 때 글꼴마다 붙이고, 브라우저는 화면에 쓴 글자(사용자가 입력한 제품 이름 등)가 든 조각만 받습니다.

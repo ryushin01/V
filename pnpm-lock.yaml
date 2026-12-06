@@ -172,7 +172,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/libre-bodoni':
+      '@fontsource/cormorant-upright':
         specifier: ^5.3.0
         version: 5.3.0
       '@fontsource/ibm-plex-mono':
@@ -639,8 +639,8 @@ packages:
   '@feature-sliced/steiger-plugin@0.8.2':
     resolution: {integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==}
 
-  '@fontsource-variable/libre-bodoni@5.3.0':
-    resolution: {integrity: sha512-MvpcC6dWwcelfbQAJUVLRQF0BBkcRkJlHw0pZ2D4Vfe6I9n62cyJ1mndQlfpTGLaDaJ/Qogc2nqjRnA7FaRs7A==}
+  '@fontsource/cormorant-upright@5.3.0':
+    resolution: {integrity: sha512-cef2NZMu3By18Q04B0GTHAsRvkrsqZiwGRF2hAdPEQMANinr5nDf9/HrdUpBoDpL8Cb91oDm8XEIZFH8CQWdXg==}
 
   '@fontsource/ibm-plex-mono@5.3.0':
     resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
@@ -4116,7 +4116,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@fontsource-variable/libre-bodoni@5.3.0': {}
+  '@fontsource/cormorant-upright@5.3.0': {}
 
   '@fontsource/ibm-plex-mono@5.3.0': {}
 
