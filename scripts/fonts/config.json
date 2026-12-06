@@ -6,10 +6,10 @@
 	"extra": "년월일시분초오전후요화수목금토만억조",
 	"fonts": [
 		{
-			"family": "Noto Serif KR",
-			"slug": "noto-serif-kr",
+			"family": "Diphylleia",
+			"slug": "diphylleia",
 			"weights": {
-				"500": "scripts/fonts/noto-serif-kr/NotoSerifKR-Medium.woff2"
+				"500": "scripts/fonts/diphylleia/Diphylleia-Regular.ttf"
 			}
 		},
 		{

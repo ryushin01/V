@@ -15,7 +15,7 @@ My First Gear 쇼핑몰의 HUD 개편(레퍼런스 The Spark)에 맞춘 디자�
 
 ## 글꼴·모양·움직임
 
-- 큰 제목은 Libre Bodoni + 본명조, 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono + 나눔고딕코딩(`--font-display`, `--font-sans`, `--font-mono`). 한글 글꼴은 `pnpm fonts`가 화면에 쓰인 글자만 담은 조각과 나머지 조각으로 나눕니다.
+- 큰 제목은 Cormorant Upright + Diphylleia, 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono + 나눔고딕코딩(`--font-display`, `--font-sans`, `--font-mono`). 한글 글꼴은 `pnpm fonts`가 화면에 쓰인 글자만 담은 조각과 나머지 조각으로 나눕니다.
 - 모서리는 각지게(`--radius-media`·`--radius-field`: 0), 바탕은 120px 십자 격자(`--crosshair`)와 움직이지 않는 필름 노이즈(`--noise`), 공용 표시는 `.hud-tag`(뒤집은 라벨)와 `.hud-frame`(모서리 조준선).
 - 움직임은 `--ease`, 동작 줄이기를 따릅니다. 간격은 `--shell`, 룰러 크기는 `--ruler-x`·`--ruler-y`, 상단 높이 `--nav-h`.
 
