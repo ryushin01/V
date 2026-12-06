@@ -1,9 +1,9 @@
 <script lang="ts">
 	// 쇼핑몰(My First Gear) HUD 개편과 같은 글꼴 조합입니다.
-	// 큰 제목: Bodoni Moda(영문, 광학 크기 축)·본명조(Noto Serif KR), 본문: IBM Plex Sans KR,
+	// 큰 제목: Libre Bodoni(영문)·본명조(Noto Serif KR), 본문: IBM Plex Sans KR,
 	// 라벨·치수: IBM Plex Mono(영문·숫자)·나눔고딕코딩(한글).
 	// 한글 글꼴은 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦)을 먼저 받고, 나머지 글자 조각은 첫 화면 뒤에 붙입니다.
-	import '@fontsource-variable/bodoni-moda/standard.css';
+	import '@fontsource-variable/libre-bodoni/wght.css';
 	import '@fontsource/ibm-plex-mono/400.css';
 	import '@fontsource/ibm-plex-mono/500.css';
 	import '../app/styles/fonts/noto-serif-kr.css';

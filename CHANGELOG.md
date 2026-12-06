@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 1.4.10 - 2026-12-06
+
+- 폰트: 영문 큰 제목을 Bodoni Moda에서 Libre Bodoni(`@fontsource-variable/libre-bodoni`, SIL OFL)로 바꾸고 쓰지 않는 `@fontsource-variable/bodoni-moda` 의존성을 지움. 한글 큰 제목은 본명조 그대로(눈누 스텔라체는 라이선스에 복제·배포 금지가 있어 적용 보류)
+
 ## 1.4.9 - 2026-12-06
 
 - 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고)으로 올림(개발 도구 경로)

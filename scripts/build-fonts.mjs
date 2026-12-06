@@ -173,7 +173,7 @@ const fontFace = (family, weight, url, range) =>
 	`src:url('${url}') format('woff2');unicode-range:${range}}`;
 
 /**
- * 영문·숫자(ASCII)는 보통 앞에 둔 영문 글꼴(Bodoni Moda, IBM Plex Mono)이 그립니다. 본문 글꼴(IBM Plex Sans KR)처럼
+ * 영문·숫자(ASCII)는 보통 앞에 둔 영문 글꼴(Libre Bodoni, IBM Plex Mono)이 그립니다. 본문 글꼴(IBM Plex Sans KR)처럼
  * 영문 글꼴 없이 먼저 쓰는 글꼴은 config의 ascii: true로 ASCII도 화면 글자 파일에 넣습니다. 빼면 흔한 영문·숫자마다
  * 조각 파일을 받아야 해서, 서비스 워커가 저장하지 않은 조각 때문에 오프라인에서 대체 글꼴로 떨어집니다.
  */
