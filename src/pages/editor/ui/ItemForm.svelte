@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 선택한 물건의 속성 입력 영역입니다. 이름·위치·회전·가격과 규격(크기·전력 등)을 고치고, 쇼핑몰 정보를 보여 줍니다.
 	import { Button, Icon, NumberField } from '#shared/ui';
 	import {
 		getCatalogEntry,
@@ -12,7 +13,9 @@
 
 	let { session, item }: { session: EditorSession; item: PlacedItem } = $props();
 
+	// 벽에 붙는 물건(콘센트 등)은 회전을 입력받지 않습니다.
 	const isWall = $derived(item.entry.layer === 'wall');
+	// 고칠 수 있는 규격 입력란의 목록(키·이름·단위).
 	const SPEC_FIELDS: { key: SpecKey; label: string; unit: string }[] = [
 		{ key: 'width', label: '가로', unit: 'cm' },
 		{ key: 'depth', label: '세로', unit: 'cm' },
@@ -21,7 +24,9 @@
 		{ key: 'cable', label: '케이블 길이', unit: 'cm' },
 		{ key: 'ports', label: '콘센트 구', unit: '구' }
 	];
+	// 카탈로그 기본 항목(사용자 규격을 반영하기 전).
 	const base = $derived(getCatalogEntry(item.catalogId));
+	// 소비 전력 값의 출처 문구: 직접 입력 > 제조사 표기 근거 > 카탈로그 기본값.
 	const wattsHint = $derived(
 		item.specs.watts !== undefined
 			? '직접 입력한 값'
@@ -29,6 +34,7 @@
 				? WATTS_BASIS_LABELS[base.wattsBasis]
 				: '카탈로그 기본값'
 	);
+	// 이 물건에 해당하는 규격만 보여 줍니다(예: 의자에는 전력 입력란이 없음).
 	const specFields = $derived(
 		SPEC_FIELDS.filter(({ key }) => {
 			// 0을 입력해도 입력란이 사라지지 않도록 카탈로그 기준으로 판단합니다.
@@ -38,6 +44,7 @@
 	);
 </script>
 
+<!-- 쇼핑몰 정보: 판매를 마친 제품은 안내만, 파는 제품은 판매가와 쇼핑몰 링크(새 창)를 보여 줍니다. -->
 <section class="panel" aria-labelledby="item-heading">
 	<h2 id="item-heading">선택한 물건</h2>
 	{#if base.brand}<p class="brand measure">{base.brand} · {base.name}</p>{/if}
@@ -54,6 +61,7 @@
 		</p>
 	{/if}
 
+	<!-- 이름 입력란: 비우면 카탈로그 이름을 씁니다(placeholder로 보여 줌). -->
 	<div class="field">
 		<label for="item-name">이름</label>
 		<input
@@ -67,6 +75,7 @@
 		/>
 	</div>
 
+	<!-- 위치·회전·가격: 값을 확정할 때(oncommit) 세션에 반영해 되돌리기 기록이 입력 한 글자마다 쌓이지 않게 합니다. -->
 	<div class="grid">
 		<NumberField
 			label="X"
@@ -105,6 +114,7 @@
 		/>
 	</div>
 
+	<!-- 규격 묶음(fieldset+legend)으로 스크린리더가 한 그룹으로 읽게 합니다. -->
 	<fieldset>
 		<legend>규격</legend>
 		<div class="grid">
