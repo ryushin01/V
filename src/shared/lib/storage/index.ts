@@ -5,10 +5,14 @@
  */
 export async function protectStorage(): Promise<boolean> {
 	try {
+		// 서버 렌더링(navigator 없음)이나 기능이 없는 브라우저에서는 할 일이 없습니다.
 		if (typeof navigator === 'undefined' || !navigator.storage?.persist) return false;
+		// 이미 보호된 상태면 다시 요청하지 않습니다.
 		if (await navigator.storage.persisted()) return true;
+		// 보호를 요청하고 허용 여부(true/false)를 돌려줍니다.
 		return await navigator.storage.persist();
 	} catch {
+		// 요청이 실패해도 앱은 그대로 써야 하므로 오류를 던지지 않습니다.
 		return false;
 	}
 }
