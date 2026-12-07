@@ -10,6 +10,7 @@
 - 공통화: 값 목록 검사 `oneOf`, 목록 전체 검사 `parseAll`, JSON 읽기 `parseJson`, 키 목록 `keysOf`(`guards.ts`), 내 제품 목록 검사 `parseCustomEntries`(백업·내 제품 파일이 함께 씀), IndexedDB 트랜잭션 `transact`(저장·내 제품·백업 복원이 함께 씀), 편집 세션의 물건 찾기 `#find`, 상수 목록 `WALLS`·`CORNERS`·`SPEC_KEYS`·`CATEGORY_KEYS`
 - 타입: `as` 단언 39곳과 `eslint-disable` 3곳(`svelte/prefer-svelte-reactivity` 2, 해시 링크 1)을 없앰. `Button`의 `href`는 `resolve()`가 만든 주소 타입(`ResolvedPathname`)만 받음
 - 성능: 전력 점검에서 멀티탭·콘센트를 id 표로 찾음(연결마다 목록을 훑지 않음)
+- 커밋 검사: lint-staged의 Stylelint에 `--allow-empty-input`을 붙여, 무시 대상인 만든 글꼴 CSS만 커밋할 때 실패하지 않게 함
 - 테스트: `guards.test.ts`, `viewTransition.test.ts` 추가. 글꼴 검사 테스트는 다른 테스트와 함께 돌 때 시간이 모자라지 않게 30초까지 기다림
 
 ## 1.4.11 - 2026-12-07
