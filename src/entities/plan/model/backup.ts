@@ -1,3 +1,5 @@
+// // 모든 배치도와 내 제품을 한 파일로 내보내고(백업) 다시 불러오는(복원) 계산입니다.
+// // 파일은 믿을 수 없는 바깥 값이라 불러올 때 항목마다 검사합니다.
 import { parseCustomEntries } from './custom';
 import { CUSTOM_PRODUCT_LIMIT } from './custom-file';
 import { finite, isRecord, parseJson } from './guards';
@@ -6,6 +8,7 @@ import type { CatalogEntry, PlanData } from './types';
 
 /** 이 브라우저의 모든 배치도와 내 제품을 한 파일로 옮기는 형식입니다. */
 const BACKUP_FORMAT = 'v-backup';
+// // 형식 번호입니다. 형식이 바뀌면 올려서 옛 파일을 알아봅니다.
 const BACKUP_VERSION = 1;
 /** 백업 파일 하나에 담는(그리고 한 번에 가져오는) 배치도 수 */
 export const BACKUP_PLAN_LIMIT = 500;
@@ -15,6 +18,7 @@ export const BACKUP_PLAN_LIMIT = 500;
  */
 export const BACKUP_FILE_MAX_BYTES = 256 * 1024 * 1024;
 
+/** 배치도와 내 제품을 백업 JSON 문자열로 만듭니다. 크기를 줄이려고 들여쓰기는 하지 않습니다. */
 export function stringifyBackup(
 	plans: readonly PlanData[],
 	products: readonly CatalogEntry[]
@@ -28,6 +32,7 @@ export function stringifyBackup(
 	});
 }
 
+// // 글자를 UTF-8로 저장했을 때의 바이트 수입니다(한글은 글자당 3바이트라 length와 다릅니다).
 const utf8Bytes = (text: string) => new TextEncoder().encode(text).length;
 
 /**
@@ -41,13 +46,18 @@ export function splitBackup(
 	limits = { plans: BACKUP_PLAN_LIMIT, bytes: BACKUP_FILE_MAX_BYTES }
 ): string[] {
 	// 여유: 머리글(형식·버전·시각)과 배열의 쉼표
+	// // 머리글을 뺀 실제 내용만 세려고, 빈 백업의 크기를 기본값으로 깔아 둡니다.
 	const overhead = utf8Bytes(stringifyBackup([], [])) + 64;
+	// // files는 이미 가득 찬 파일들, current는 지금 채우는 파일입니다.
 	const files: { plans: PlanData[]; bytes: number }[] = [];
+	// // 첫 파일에는 내 제품이 들어가므로 그 크기를 먼저 셉니다.
 	let current: { plans: PlanData[]; bytes: number } = {
 		plans: [],
 		bytes: overhead + utf8Bytes(JSON.stringify(products))
 	};
+	// // 배치도를 하나씩 넣어 보다가 개수나 크기 한도를 넘으면 새 파일로 넘어갑니다.
 	for (const plan of plans) {
+		// // +1은 배열 항목 사이의 쉼표입니다.
 		const size = utf8Bytes(JSON.stringify(plan)) + 1;
 		if (
 			current.plans.length > 0 &&
@@ -59,16 +69,20 @@ export function splitBackup(
 		current.plans.push(plan);
 		current.bytes += size;
 	}
+	// // 마지막으로 채우던 파일도 목록에 넣습니다.
 	files.push(current);
+	// // 내 제품은 첫 파일에만 담고 나머지 파일은 빈 목록으로 둡니다.
 	return files.map((file, index) => stringifyBackup(file.plans, index === 0 ? products : []));
 }
 
 /** 날짜로 보여 줄 수 있는 저장 시각인지 봅니다. 미래 시각은 지금으로 바꿉니다. */
+// // 파일 속 저장 시각을 믿을 수 있는지 봅니다.
 function importedTime(value: unknown): number {
 	const now = Date.now();
 	return finite(value) && value > 0 && value <= now ? value : now;
 }
 
+// // 불러오기 결과: 배치도 하나, 백업(여러 배치도+내 제품+건너뛴 수), 또는 오류입니다.
 export type ImportResult =
 	| { ok: true; kind: 'plan'; plan: PlanData }
 	| {
@@ -87,13 +101,16 @@ export type ImportResult =
  * 마지막으로 고친 순서를 지키도록 저장 시각은 그대로 둡니다.
  */
 export function parseImportFile(text: string): ImportResult {
+	// // 1) JSON으로 읽을 수 있는지 봅니다.
 	const json = parseJson(text);
 	if (!json.ok) return { ok: false, error: NOT_JSON };
 	const raw = json.value;
+	// // 2) 백업 형식이 아니면 배치도 파일 하나로 보고 검사합니다.
 	if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) {
 		const result = parsePlanData(raw);
 		return result.ok ? { ok: true, kind: 'plan', plan: result.plan } : result;
 	}
+	// // 3) 백업이면 버전과 모양, 개수 한도를 차례로 확인합니다.
 	if (raw.version !== BACKUP_VERSION) {
 		return { ok: false, error: '이 버전에서 읽을 수 없는 백업 파일입니다.' };
 	}
@@ -106,6 +123,7 @@ export function parseImportFile(text: string): ImportResult {
 			error: `배치도는 ${BACKUP_PLAN_LIMIT}개, 내 제품은 ${CUSTOM_PRODUCT_LIMIT}개까지 한 번에 가져올 수 있습니다.`
 		};
 	}
+	// // 4) 배치도를 하나씩 검사해, 잘못된 것은 건너뛴 수에 더합니다.
 	let skipped = 0;
 	const plans: PlanData[] = [];
 	for (const item of raw.plans) {
@@ -114,11 +132,14 @@ export function parseImportFile(text: string): ImportResult {
 			skipped += 1;
 			continue;
 		}
+		// // 저장 시각은 그대로 두어 "마지막으로 고친 순서"를 지킵니다(미래 시각만 지금으로 바꿈).
 		plans.push({ ...result.plan, updatedAt: importedTime(isRecord(item) && item.updatedAt) });
 	}
 	// 같은 id가 여러 번 있으면 마지막 것을 씁니다.
+	// // 5) 내 제품도 같은 방식으로 검사합니다.
 	const products = parseCustomEntries(raw.products);
 	skipped += products.skipped;
+	// // 가져올 것이 하나도 없으면 오류로 알립니다.
 	if (plans.length === 0 && products.entries.length === 0) {
 		return { ok: false, error: '백업 파일에 가져올 수 있는 배치도나 내 제품이 없습니다.' };
 	}
