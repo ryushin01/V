@@ -1,5 +1,17 @@
 # 변경 기록
 
+## 1.5.0 - 2026-12-08
+
+디자인과 오프라인 동작은 그대로 두고 코드를 정리했습니다. 첫 화면에서 받는 한글 글꼴이 약 52 kB 줄었습니다.
+
+- 글꼴: `pnpm fonts`가 `.svelte` 파일을 Svelte 파서로 읽어 마크업 글자·속성·문자열만 세고 주석은 빼도록 고침. 주석에만 있던 글자 115자가 빠져 첫 화면 한글 글꼴 파일 4개가 380 kB → 328 kB로 줄어듦(화면에 나오는 글자는 그대로, 컴파일 결과와 대조함)
+- 화면 전환: 앱 안에서 화면을 옮길 때 SvelteKit `onNavigate` + View Transitions API로 겹쳐 바꿈(`src/app/lib/viewTransition.ts`). 지원하지 않는 브라우저·동작 줄이기·같은 화면 안 이동은 그대로
+- 최신 문법: 편집 화면 불러오기를 `getAbortSignal()`로 취소(직접 만든 `active` 플래그 제거), 창·문서 이벤트를 `svelte/events`의 `on()`으로 걸고 떼기(첫 화면·인트로·룰러·스크롤), 손가락 위치를 `SvelteMap`으로
+- 공통화: 값 목록 검사 `oneOf`, 목록 전체 검사 `parseAll`, JSON 읽기 `parseJson`, 키 목록 `keysOf`(`guards.ts`), 내 제품 목록 검사 `parseCustomEntries`(백업·내 제품 파일이 함께 씀), IndexedDB 트랜잭션 `transact`(저장·내 제품·백업 복원이 함께 씀), 편집 세션의 물건 찾기 `#find`, 상수 목록 `WALLS`·`CORNERS`·`SPEC_KEYS`·`CATEGORY_KEYS`
+- 타입: `as` 단언 39곳과 `eslint-disable` 3곳(`svelte/prefer-svelte-reactivity` 2, 해시 링크 1)을 없앰. `Button`의 `href`는 `resolve()`가 만든 주소 타입(`ResolvedPathname`)만 받음
+- 성능: 전력 점검에서 멀티탭·콘센트를 id 표로 찾음(연결마다 목록을 훑지 않음)
+- 테스트: `guards.test.ts`, `viewTransition.test.ts` 추가. 글꼴 검사 테스트는 다른 테스트와 함께 돌 때 시간이 모자라지 않게 30초까지 기다림
+
 ## 1.4.11 - 2026-12-07
 
 - 폰트: 영문 큰 제목을 Libre Bodoni에서 Cormorant Upright(`@fontsource/cormorant-upright` 라틴 400·500, SIL OFL)로, 한글 큰 제목을 본명조(Noto Serif KR)에서 Diphylleia(google/fonts TTF, SIL OFL, 굵기가 하나라 500으로 선언)로 바꿈. 한글은 기존 `pnpm fonts`로 화면 글자 파일과 나머지 조각을 만듦. 더 쓰지 않는 `@fontsource-variable/libre-bodoni` 의존성과 본명조 원본·조각을 지움

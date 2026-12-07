@@ -4,6 +4,7 @@
 	import { Button, Icon, LiveMessage } from '#shared/ui';
 	import {
 		LISTED_CATALOG,
+		CATEGORY_KEYS,
 		CATEGORY_LABELS,
 		CustomProductLimitError,
 		matchesCatalogQuery,
@@ -14,8 +15,7 @@
 		stringifyCustomProducts,
 		PLAN_FILE_MAX_BYTES,
 		PLAN_LIMITS,
-		type CatalogEntry,
-		type CatalogCategory
+		type CatalogEntry
 	} from '#entities/plan';
 	import type { EditorSession } from '../model/session.svelte';
 	import CustomProductDialog from './CustomProductDialog.svelte';
@@ -152,15 +152,13 @@
 	const mineFiltered = $derived(mine.filter((entry) => matchesCatalogQuery(entry, query)));
 
 	const groups = $derived(
-		(Object.keys(CATEGORY_LABELS) as CatalogCategory[])
-			.map((category) => ({
-				category,
-				label: CATEGORY_LABELS[category],
-				entries: LISTED_CATALOG.filter(
-					(entry) => entry.category === category && matchesCatalogQuery(entry, query)
-				)
-			}))
-			.filter((group) => group.entries.length > 0)
+		CATEGORY_KEYS.map((category) => ({
+			category,
+			label: CATEGORY_LABELS[category],
+			entries: LISTED_CATALOG.filter(
+				(entry) => entry.category === category && matchesCatalogQuery(entry, query)
+			)
+		})).filter((group) => group.entries.length > 0)
 	);
 	const count = $derived(
 		groups.reduce((sum, group) => sum + group.entries.length, 0) + mineFiltered.length

@@ -35,23 +35,43 @@ function failure(event: Event, transaction: IDBTransaction): unknown {
 	return requestError ?? transaction.error;
 }
 
-async function run<T>(
+/**
+ * 데이터베이스를 열고 트랜잭션 하나를 돌린 뒤 닫습니다. 트랜잭션이 끝까지 성공해야(complete) 결과를
+ * 돌려줍니다. `work`가 abortWith로 넘긴 오류가 있으면 그 오류로, 아니면 실패한 요청의 오류로 거절합니다.
+ */
+async function transact<T>(
+	storeNames: string | string[],
 	mode: IDBTransactionMode,
-	action: (store: IDBObjectStore) => IDBRequest<T>,
-	storeName: string = STORE
+	work: (transaction: IDBTransaction, abortWith: (error: Error) => void) => () => T
 ): Promise<T> {
 	const database = await openDatabase();
 	try {
 		return await new Promise<T>((resolve, reject) => {
-			const transaction = database.transaction(storeName, mode);
-			const request = action(transaction.objectStore(storeName));
-			transaction.oncomplete = () => resolve(request.result);
-			transaction.onerror = (event) => reject(failure(event, transaction));
-			transaction.onabort = (event) => reject(failure(event, transaction));
+			const transaction = database.transaction(storeNames, mode);
+			let reason: Error | null = null;
+			const result = work(transaction, (error) => {
+				reason = error;
+				transaction.abort();
+			});
+			transaction.oncomplete = () => resolve(result());
+			transaction.onerror = (event) => reject(reason ?? failure(event, transaction));
+			transaction.onabort = (event) => reject(reason ?? failure(event, transaction));
 		});
 	} finally {
 		database.close();
 	}
+}
+
+/** 저장소 하나에 요청 하나를 보내고 그 결과를 돌려줍니다. */
+function run<T>(
+	mode: IDBTransactionMode,
+	action: (store: IDBObjectStore) => IDBRequest<T>,
+	storeName: string = STORE
+): Promise<T> {
+	return transact(storeName, mode, (transaction) => {
+		const request = action(transaction.objectStore(storeName));
+		return () => request.result;
+	});
 }
 
 export async function listPlans(): Promise<PlanData[]> {
@@ -85,15 +105,14 @@ export class CustomProductLimitError extends Error {
 function putCustomProducts(
 	transaction: IDBTransaction,
 	entries: readonly CatalogEntry[],
-	onLimit: (error: CustomProductLimitError) => void
+	abortWith: (error: Error) => void
 ) {
 	const store = transaction.objectStore(CUSTOM_STORE);
 	const keys = store.getAllKeys();
 	keys.onsuccess = () => {
 		const ids = new Set([...keys.result.map(String), ...entries.map((entry) => entry.id)]);
 		if (ids.size > CUSTOM_PRODUCT_LIMIT) {
-			onLimit(new CustomProductLimitError(ids.size));
-			transaction.abort();
+			abortWith(new CustomProductLimitError(ids.size));
 			return;
 		}
 		for (const entry of entries) store.put(entry);
@@ -109,19 +128,10 @@ export async function saveCustomProduct(entry: CatalogEntry): Promise<void> {
  * 아무것도 저장하지 않습니다.
  */
 export async function saveCustomProducts(entries: readonly CatalogEntry[]): Promise<void> {
-	const database = await openDatabase();
-	try {
-		await new Promise<void>((resolve, reject) => {
-			const transaction = database.transaction(CUSTOM_STORE, 'readwrite');
-			let limitError: CustomProductLimitError | null = null;
-			putCustomProducts(transaction, entries, (error) => (limitError = error));
-			transaction.oncomplete = () => resolve();
-			transaction.onerror = (event) => reject(limitError ?? failure(event, transaction));
-			transaction.onabort = (event) => reject(limitError ?? failure(event, transaction));
-		});
-	} finally {
-		database.close();
-	}
+	await transact(CUSTOM_STORE, 'readwrite', (transaction, abortWith) => {
+		putCustomProducts(transaction, entries, abortWith);
+		return () => undefined;
+	});
 	registerCustomEntries(entries, true);
 	announcePlanChange({ type: 'products' });
 }
@@ -145,21 +155,12 @@ export async function restoreBackup(
 	plans: readonly PlanData[],
 	products: readonly CatalogEntry[]
 ): Promise<void> {
-	const database = await openDatabase();
-	try {
-		await new Promise<void>((resolve, reject) => {
-			const transaction = database.transaction([STORE, CUSTOM_STORE], 'readwrite');
-			let limitError: CustomProductLimitError | null = null;
-			putCustomProducts(transaction, products, (error) => (limitError = error));
-			const planStore = transaction.objectStore(STORE);
-			for (const plan of plans) planStore.put(plan);
-			transaction.oncomplete = () => resolve();
-			transaction.onerror = (event) => reject(limitError ?? failure(event, transaction));
-			transaction.onabort = (event) => reject(limitError ?? failure(event, transaction));
-		});
-	} finally {
-		database.close();
-	}
+	await transact([STORE, CUSTOM_STORE], 'readwrite', (transaction, abortWith) => {
+		putCustomProducts(transaction, products, abortWith);
+		const planStore = transaction.objectStore(STORE);
+		for (const plan of plans) planStore.put(plan);
+		return () => undefined;
+	});
 	registerCustomEntries(products, true);
 	for (const plan of plans) {
 		registerCustomEntries(plan.customEntries);

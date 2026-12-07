@@ -1,13 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import type { ResolvedPathname } from '$app/types';
 	import Icon from './Icon.svelte';
 
 	interface Props extends HTMLButtonAttributes {
 		variant?: 'primary' | 'ghost' | 'danger';
 		size?: 'md' | 'sm';
-		/** 넣으면 같은 모양의 링크로 그립니다. */
-		href?: string;
+		/** 넣으면 같은 모양의 링크로 그립니다. resolve()로 만든 앱 안 주소만 받습니다. */
+		href?: ResolvedPathname;
 		/** 글자 옆에 원형 화살표를 붙입니다. */
 		arrow?: boolean;
 		children: Snippet;

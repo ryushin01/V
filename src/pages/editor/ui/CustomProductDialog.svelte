@@ -9,6 +9,7 @@
 		deleteCustomProduct,
 		ItemGlyph,
 		KIND_PRESETS,
+		oneOf,
 		saveCustomProduct,
 		SPEC_LIMITS,
 		toCustomInput,
@@ -63,7 +64,7 @@
 		input.glyph = KIND_PRESETS[kind].glyphs[0].id;
 	}
 
-	async function submit(event: SubmitEvent) {
+	async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 		event.preventDefault();
 		if (busy) return;
 		saveError = '';
@@ -73,7 +74,7 @@
 		}
 		busy = true;
 		nameError = '';
-		const form = event.currentTarget as HTMLFormElement;
+		const form = event.currentTarget;
 		// 이름 오류 해제와 숫자 칸의 오류 표시를 화면에 반영한 뒤 오류 칸을 찾습니다.
 		await tick();
 		const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -148,7 +149,10 @@
 				label="종류"
 				id="custom-kind"
 				value={input.kind}
-				onchange={(event) => changeKind(event.currentTarget.value as CustomProductInput['kind'])}
+				onchange={(event) => {
+					const kind = event.currentTarget.value;
+					if (oneOf(CUSTOM_KINDS, kind)) changeKind(kind);
+				}}
 			>
 				{#each CUSTOM_KINDS as kind (kind)}
 					<option value={kind}>{KIND_PRESETS[kind].label}</option>

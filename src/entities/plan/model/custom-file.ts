@@ -1,5 +1,5 @@
-import { parseCustomEntry } from './custom';
-import { isRecord } from './guards';
+import { parseCustomEntries } from './custom';
+import { isRecord, parseJson } from './guards';
 import { PLAN_LIMITS } from './room';
 import type { CatalogEntry } from './types';
 
@@ -35,12 +35,9 @@ export function stringifyCustomProducts(entries: readonly CatalogEntry[]): strin
  * 잘못된 항목은 건너뛰고 수를 알려 주며, 같은 id가 여러 번 있으면 마지막 것을 씁니다.
  */
 export function parseCustomProductsFile(text: string): CustomFileResult {
-	let raw: unknown;
-	try {
-		raw = JSON.parse(text);
-	} catch {
-		return { ok: false, error: 'JSON 파일이 아닙니다.' };
-	}
+	const json = parseJson(text);
+	if (!json.ok) return { ok: false, error: 'JSON 파일이 아닙니다.' };
+	const raw = json.value;
 	if (!isRecord(raw)) return { ok: false, error: '내 제품 파일이 아닙니다.' };
 
 	let list: unknown;
@@ -63,14 +60,8 @@ export function parseCustomProductsFile(text: string): CustomFileResult {
 	}
 
 	// 파일의 같은 id는 마지막 것만 남깁니다.
-	const byId = new Map<string, CatalogEntry>();
-	let skipped = 0;
-	for (const item of list) {
-		const entry = parseCustomEntry(item);
-		if (entry) byId.set(entry.id, entry);
-		else skipped += 1;
-	}
-	if (byId.size === 0) {
+	const { entries, skipped } = parseCustomEntries(list);
+	if (entries.length === 0) {
 		return {
 			ok: false,
 			error:
@@ -79,5 +70,5 @@ export function parseCustomProductsFile(text: string): CustomFileResult {
 					: '가져올 수 있는 제품이 없습니다.'
 		};
 	}
-	return { ok: true, entries: [...byId.values()], skipped, source };
+	return { ok: true, entries, skipped, source };
 }

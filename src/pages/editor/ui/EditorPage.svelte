@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
+	import { getAbortSignal, onDestroy, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button, PageMeta } from '#shared/ui';
 	import {
@@ -29,22 +29,19 @@
 	let knownUpdatedAt = 0;
 
 	$effect(() => {
-		const planId = id;
-		let active = true;
+		// id가 바뀌거나 화면을 떠나면 signal이 취소되어, 늦게 도착한 이전 배치도가 화면을 덮지 않습니다.
+		const signal = getAbortSignal();
 		loadState = 'loading';
-		getPlan(planId)
+		getPlan(id)
 			.then((plan) => {
-				if (!active) return;
+				if (signal.aborted) return;
 				session = plan ? new EditorSession(plan) : null;
 				knownUpdatedAt = plan?.updatedAt ?? 0;
 				loadState = plan ? 'ready' : 'missing';
 			})
 			.catch(() => {
-				if (active) loadState = 'failed';
+				if (!signal.aborted) loadState = 'failed';
 			});
-		return () => {
-			active = false;
-		};
 	});
 
 	const SAVE_DELAY_MS = 300;
@@ -174,8 +171,8 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (!session || !(event.ctrlKey || event.metaKey)) return;
-		const target = event.target as HTMLElement | null;
-		if (target?.matches('input, textarea, select')) return;
+		// 입력란에서 누른 Ctrl+Z는 브라우저의 글자 되돌리기에 맡깁니다.
+		if (event.target instanceof Element && event.target.matches('input, textarea, select')) return;
 		const key = event.key.toLowerCase();
 		if (key === 'z' && !event.shiftKey) {
 			event.preventDefault();

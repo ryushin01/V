@@ -1,21 +1,9 @@
 import { createId } from '#shared/lib/id';
-import { findCatalogEntry, SPEC_LIMITS } from './catalog';
+import { findCatalogEntry, SPEC_KEYS, SPEC_LIMITS } from './catalog';
 import { parseCustomEntry } from './custom';
-import { finite, isRecord } from './guards';
-import { cutoutLimits, PLAN_LIMITS, ROOM_LIMITS, wallRange } from './room';
-import type {
-	CatalogEntry,
-	Corner,
-	Cutout,
-	Underlay,
-	ItemData,
-	ItemSpecs,
-	Opening,
-	PlanData,
-	RoomData,
-	SpecKey,
-	Wall
-} from './types';
+import { finite, isRecord, oneOf, parseAll, parseJson } from './guards';
+import { CORNERS, cutoutLimits, PLAN_LIMITS, ROOM_LIMITS, WALLS, wallRange } from './room';
+import type { Cutout, Underlay, ItemData, ItemSpecs, Opening, PlanData, RoomData } from './types';
 
 export type ParseResult = { ok: true; plan: PlanData } | { ok: false; error: string };
 
@@ -25,18 +13,18 @@ export type ParseResult = { ok: true; plan: PlanData } | { ok: false; error: str
  */
 export const PLAN_FILE_MAX_BYTES = 16 * 1024 * 1024;
 
-const WALLS: readonly Wall[] = ['north', 'east', 'south', 'west'];
-const COORDINATE_LIMIT = 10000;
+/** 배치도 파일·백업 파일이 JSON이 아닐 때 보여 줄 문구입니다. */
+export const NOT_JSON = 'JSON 형식이 아닙니다. V에서 내보낸 파일을 골라 주세요.';
 
-const CORNERS: readonly Corner[] = ['nw', 'ne', 'se', 'sw'];
+const COORDINATE_LIMIT = 10000;
 
 function parseCutouts(raw: unknown, width: number, depth: number): Cutout[] | null {
 	if (raw === undefined) return [];
 	if (!Array.isArray(raw) || raw.length > CORNERS.length) return null;
 	const cutouts: Cutout[] = [];
 	for (const entry of raw) {
-		if (!isRecord(entry) || !CORNERS.includes(entry.corner as Corner)) return null;
-		const corner = entry.corner as Corner;
+		if (!isRecord(entry) || !oneOf(CORNERS, entry.corner)) return null;
+		const { corner } = entry;
 		if (cutouts.some((cutout) => cutout.corner === corner)) return null;
 		if (!finite(entry.width) || !finite(entry.depth)) return null;
 		const limits = cutoutLimits({ width, depth, cutouts }, corner);
@@ -63,19 +51,10 @@ function parseUnderlay(raw: unknown): Underlay | undefined | null {
 	if (typeof src !== 'string' || src.length > MAX_UNDERLAY_CHARS || !UNDERLAY_SRC.test(src)) {
 		return null;
 	}
-	if (![pixelWidth, pixelHeight, x, y, cmPerPixel, opacity].every(finite)) return null;
-	const size = [pixelWidth, pixelHeight, cmPerPixel] as number[];
-	if (size.some((value) => value <= 0)) return null;
-	if ((opacity as number) < 0 || (opacity as number) > 1) return null;
-	return {
-		src,
-		pixelWidth: pixelWidth as number,
-		pixelHeight: pixelHeight as number,
-		x: x as number,
-		y: y as number,
-		cmPerPixel: cmPerPixel as number,
-		opacity: opacity as number
-	};
+	if (!finite(x) || !finite(y) || !finite(opacity) || opacity < 0 || opacity > 1) return null;
+	const positive = (value: unknown): value is number => finite(value) && value > 0;
+	if (!positive(pixelWidth) || !positive(pixelHeight) || !positive(cmPerPixel)) return null;
+	return { src, pixelWidth, pixelHeight, x, y, cmPerPixel, opacity };
 }
 
 function parseOpening(
@@ -85,13 +64,13 @@ function parseOpening(
 	if (!isRecord(raw)) return null;
 	const { kind, wall, offset, width, hinge } = raw;
 	if (kind !== 'door' && kind !== 'window') return null;
-	if (!WALLS.includes(wall as Wall) || !finite(offset) || !finite(width)) return null;
-	const range = wallRange(room, wall as Wall);
+	if (!oneOf(WALLS, wall) || !finite(offset) || !finite(width)) return null;
+	const range = wallRange(room, wall);
 	if (width <= 0 || offset < range.start || offset + width > range.end) return null;
 	return {
 		id: createId(),
 		kind,
-		wall: wall as Wall,
+		wall,
 		offset,
 		width,
 		hinge: hinge === 'end' ? 'end' : 'start'
@@ -102,7 +81,7 @@ function parseSpecs(raw: unknown): ItemSpecs | undefined | null {
 	if (raw === undefined) return undefined;
 	if (!isRecord(raw)) return null;
 	const specs: ItemSpecs = {};
-	for (const key of Object.keys(SPEC_LIMITS) as SpecKey[]) {
+	for (const key of SPEC_KEYS) {
 		const value = raw[key];
 		if (value === undefined) continue;
 		if (!finite(value) || value < SPEC_LIMITS[key].min || value > SPEC_LIMITS[key].max) return null;
@@ -135,13 +114,8 @@ function parseItem(raw: unknown, customIds: ReadonlySet<string>): ItemData | nul
 
 /** 사용자가 고른 파일은 믿지 않고 항목마다 검사합니다. 불러올 때 id는 새로 만듭니다. */
 export function parsePlan(text: string): ParseResult {
-	let raw: unknown;
-	try {
-		raw = JSON.parse(text);
-	} catch {
-		return { ok: false, error: 'JSON 형식이 아닙니다. V에서 내보낸 파일을 골라 주세요.' };
-	}
-	return parsePlanData(raw);
+	const json = parseJson(text);
+	return json.ok ? parsePlanData(json.value) : { ok: false, error: NOT_JSON };
 }
 
 /** JSON으로 읽은 배치도 값을 검사합니다. 백업 파일 안의 배치도도 같은 검사를 거칩니다. */
@@ -175,10 +149,10 @@ export function parsePlanData(raw: unknown): ParseResult {
 	if (underlay === null) {
 		return { ok: false, error: '평면도 이미지 정보가 올바르지 않습니다.' };
 	}
-	const parsedOpenings = openings.map((opening) =>
+	const parsedOpenings = parseAll(openings, (opening) =>
 		parseOpening(opening, { width, depth, cutouts })
 	);
-	if (parsedOpenings.some((opening) => opening === null)) {
+	if (!parsedOpenings) {
 		return { ok: false, error: '문이나 창문의 위치가 벽을 벗어났습니다.' };
 	}
 	const rawCustom = raw.customEntries ?? [];
@@ -186,13 +160,13 @@ export function parsePlanData(raw: unknown): ParseResult {
 	if (!Array.isArray(rawCustom) || rawCustom.length > PLAN_LIMITS.items) {
 		return { ok: false, error: '직접 등록한 제품 정보가 올바르지 않습니다.' };
 	}
-	const customEntries = rawCustom.map(parseCustomEntry);
-	if (customEntries.some((entry) => entry === null)) {
+	const customEntries = parseAll(rawCustom, parseCustomEntry);
+	if (!customEntries) {
 		return { ok: false, error: '직접 등록한 제품 정보가 올바르지 않습니다.' };
 	}
-	const customIds = new Set(customEntries.map((entry) => entry!.id));
-	const items = raw.items.map((item) => parseItem(item, customIds));
-	if (items.some((item) => item === null)) {
+	const customIds = new Set(customEntries.map((entry) => entry.id));
+	const items = parseAll(raw.items, (item) => parseItem(item, customIds));
+	if (!items) {
 		return { ok: false, error: '알 수 없는 물건이나 잘못된 좌표가 들어 있습니다.' };
 	}
 	return {
@@ -208,12 +182,12 @@ export function parsePlanData(raw: unknown): ParseResult {
 			room: {
 				width,
 				depth,
-				openings: parsedOpenings as Opening[],
+				openings: parsedOpenings,
 				...(cutouts.length > 0 ? { cutouts } : {})
 			},
 			...(underlay ? { underlay } : {}),
-			...(customEntries.length > 0 ? { customEntries: customEntries as CatalogEntry[] } : {}),
-			items: items as ItemData[]
+			...(customEntries.length > 0 ? { customEntries } : {}),
+			items
 		}
 	};
 }

@@ -7,5 +7,6 @@ describe('한글 웹 폰트', () => {
 			encoding: 'utf8'
 		});
 		expect(output).toContain('OK');
-	});
+		// 원본 글꼴을 읽고 Svelte 파일을 파싱하느라 몇 초 걸리므로, 다른 테스트와 함께 돌 때도 넉넉히 기다립니다.
+	}, 30_000);
 });

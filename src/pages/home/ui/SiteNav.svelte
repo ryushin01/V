@@ -8,9 +8,9 @@
 	let { tracker }: { tracker: ScrollTracker } = $props();
 
 	const LINKS = [
-		['#build', '과정'],
-		['#checks', '점검'],
-		['#plans', '내 배치도']
+		['build', '과정'],
+		['checks', '점검'],
+		['plans', '내 배치도']
 	] as const;
 </script>
 
@@ -23,9 +23,8 @@
 		<span class="measure">{tracker.section}</span>
 	</div>
 	<nav class="pill" aria-label="주 메뉴">
-		{#each LINKS as [href, label] (href)}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="item" {href}>{label}</a>
+		{#each LINKS as [id, label] (id)}
+			<a class="item" href={`#${id}`}>{label}</a>
 		{/each}
 		<XrayToggle />
 		<ThemeToggle />

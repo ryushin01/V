@@ -4,7 +4,7 @@
  * scripts/fonts/config.json에 적은 원본 글꼴에서 굵기마다 두 가지를 만듭니다.
  *
  * 1. 화면 글자 파일 `<slug>/<slug>-<굵기>-ui.woff2`
- *    소스의 문자열·JSX 글자에 쓰인 한글·기호만 담습니다. `<slug>.css`에 들어가 첫 화면 CSS와 함께 받습니다.
+ *    소스의 문자열·JSX 글자·Svelte 마크업 글자에 쓰인 한글·기호만 담습니다(주석은 세지 않음). `<slug>.css`에 들어가 첫 화면 CSS와 함께 받습니다.
  * 2. 조각 파일 `<slug>/<slug>-<굵기>-<번호>.woff2`
  *    Google Fonts 한국어 글꼴과 같은 글자 묶음(최대 124조각)으로 나눈 파일입니다. `<slug>-rest.css`에 들어가
  *    첫 화면 뒤에 붙고, 1에 없는 글자(사용자가 입력한 글자 등)를 쓸 때 그 글자가 든 조각만 받습니다.
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import fontverter from 'fontverter';
 import { Blob, Face } from 'harfbuzzjs';
 import subsetFont from 'subset-font';
+import { parse as svelteParse } from 'svelte/compiler';
 
 // TypeScript 파서가 있으면 문자열·JSX 글자만, 없으면(TypeScript 7 등) 주석만 지운 코드를 씀
 const ts = await import('typescript').then((m) => m.default ?? m).catch(() => null);
@@ -96,6 +97,41 @@ function stripComments(code) {
 	return out;
 }
 
+/**
+ * .svelte 파일에서 화면에 나올 수 있는 글자만 모읍니다. Svelte 파서로 마크업 글자·속성 값·스크립트의
+ * 문자열(템플릿 포함)을 모으고, 마크업 주석(<!-- -->)과 스크립트 주석은 AST 노드가 아니라 저절로 빠집니다.
+ * <style>은 CSS 주석만 지운 원문을 씁니다(content: '…' 같은 글자가 있을 수 있음).
+ */
+function svelteText(code) {
+	const ast = svelteParse(code, { modern: true });
+	const out = [];
+	const seen = new WeakSet();
+	const visit = (node) => {
+		if (!node || typeof node !== 'object' || seen.has(node)) return;
+		seen.add(node);
+		if (Array.isArray(node)) {
+			for (const child of node) visit(child);
+			return;
+		}
+		if (node.type === 'Comment') return;
+		if (node.type === 'Text') out.push(node.data);
+		else if (node.type === 'Literal' && typeof node.value === 'string') out.push(node.value);
+		else if (node.type === 'TemplateElement') out.push(node.value.cooked ?? node.value.raw);
+		for (const [key, value] of Object.entries(node)) {
+			if (key === 'leadingComments' || key === 'trailingComments') continue;
+			visit(value);
+		}
+	};
+	visit(ast.fragment);
+	visit(ast.instance);
+	visit(ast.module);
+	if (ast.css) {
+		const css = code.slice(ast.css.content.start, ast.css.content.end);
+		out.push(css.replace(/\/\*[\s\S]*?\*\//g, ''));
+	}
+	return out.join('\n');
+}
+
 async function* walk(dir) {
 	if (!(await stat(dir)).isDirectory()) {
 		yield dir;
@@ -135,6 +171,8 @@ async function screenText() {
 					ts.forEachChild(node, visit);
 				};
 				visit(source);
+			} else if (file.endsWith('.svelte')) {
+				parts.push(svelteText(await readFile(file, 'utf8')));
 			} else if (file.endsWith('.json')) {
 				// 이스케이프된 글자(\ud7a3 등)도 풀어서 세도록 문자열 값을 모음
 				const text = await readFile(file, 'utf8');

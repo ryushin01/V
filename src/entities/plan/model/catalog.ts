@@ -287,6 +287,18 @@ export const LAYER_ORDER: Record<ItemLayer, number> = {
 	mount: 5
 };
 
+/** 분류 순서입니다. 물건 추가 목록의 분류 버튼이 이 순서로 나옵니다. */
+export const CATEGORY_KEYS = [
+	'furniture',
+	'display',
+	'computing',
+	'input',
+	'audio',
+	'personal',
+	'accessory',
+	'power'
+] as const satisfies readonly CatalogCategory[];
+
 export const CATEGORY_LABELS: Record<CatalogCategory, string> = {
 	furniture: '가구',
 	display: '화면',
@@ -366,6 +378,16 @@ export function matchesCatalogQuery(entry: CatalogEntry, query: string): boolean
 	return needles.every((needle) => target.includes(needle));
 }
 
+/** 사용자가 바꿀 수 있는 규격 이름입니다. SPEC_LIMITS와 같은 순서입니다. */
+export const SPEC_KEYS = [
+	'width',
+	'depth',
+	'watts',
+	'cable',
+	'diagonalInch',
+	'ports'
+] as const satisfies readonly SpecKey[];
+
 /** 사용자가 입력할 수 있는 규격의 범위입니다. */
 export const SPEC_LIMITS: Record<SpecKey, { min: number; max: number }> = {
 	width: { min: 1, max: 500 },
@@ -407,7 +429,7 @@ export function resolveEntry(item: Pick<ItemData, 'catalogId' | 'specs'>): Catal
 	const base = getCatalogEntry(item.catalogId);
 	if (!item.specs) return base;
 	const merged = { ...base };
-	for (const key of Object.keys(SPEC_LIMITS) as SpecKey[]) {
+	for (const key of SPEC_KEYS) {
 		const value = item.specs[key];
 		if (value !== undefined && base[key] !== undefined) merged[key] = value;
 	}
