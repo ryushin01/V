@@ -1,23 +1,36 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 사용자가 직접 등록하는 제품(내 제품)을 만들고 검사합니다. 종류를 고르면 놓이는 층·분류·받침 필요 여부가
+// 종류별 설정(KIND_PRESETS)에서 정해지므로 사용자는 이름·크기·전력만 입력하면 됩니다.
+// ─────────────────────────────────────────────────────────────────────────────
 import { createId } from '#shared/lib/id';
 import { SPEC_LIMITS } from './catalog';
 import { finite, isRecord, keysOf } from './guards';
 import type { CatalogCategory, CatalogEntry, ItemKind, ItemLayer } from './types';
 
+// 종류 하나의 설정입니다.
 interface KindPreset {
+	/** 화면에 보이는 종류 이름 */
 	label: string;
+	/** 카탈로그에서 속할 분류 */
 	category: CatalogCategory;
+	/** 놓이는 층(바닥·책상 위·벽 등) */
 	layer: ItemLayer;
+	/** true면 책상이나 장 위에 있어야 하는 종류 */
 	requiresSupport?: boolean;
 	/** 그림 후보. 빈 문자열은 종류별 기본 그림입니다. */
 	glyphs: { id: string; label: string }[];
+	/** 화면 크기(인치)를 입력받는 종류인지 */
 	hasScreen?: boolean;
+	/** 구멍 수를 입력받는 종류인지(콘센트·멀티탭) */
 	hasPorts?: boolean;
 }
 
+// 모든 종류에서 "기본 그림"을 가리키는 공통 선택지입니다.
 const BASIC = { id: '', label: '기본' };
 
 /** 직접 등록하는 제품의 종류별 설정입니다. 층과 받침 여부는 사용자가 아니라 종류가 정합니다. */
 export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
+	// 가구: 책상·TV장·의자·소파·발받침대
 	desk: {
 		label: '책상',
 		category: 'furniture',
@@ -58,6 +71,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'footrest-wave', label: '물결' }
 		]
 	},
+	// 화면: 모니터·TV(화면 크기를 입력받음)
 	monitor: {
 		label: '모니터',
 		category: 'display',
@@ -86,6 +100,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'bravia-8', label: '양 끝 다리' }
 		]
 	},
+	// 컴퓨터: 노트북·PC 본체·게임기
 	laptop: {
 		label: '노트북',
 		category: 'computing',
@@ -125,6 +140,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'switch-2-dock', label: '독' }
 		]
 	},
+	// 입력 장치: 키보드·마우스·마우스패드·팜레스트
 	keyboard: {
 		label: '키보드',
 		category: 'input',
@@ -176,6 +192,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'mouse-palm', label: '마우스용' }
 		]
 	},
+	// 오디오: 스피커·서브우퍼·사운드바·리시버
 	speaker: {
 		label: '스피커',
 		category: 'audio',
@@ -212,6 +229,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 		requiresSupport: true,
 		glyphs: [BASIC, { id: 'avr', label: '큰 손잡이' }, { id: 'amp-knob', label: '데스크 앰프' }]
 	},
+	// 개인 기기: DAC·DAP, 헤드폰·이어폰, 휴대폰·태블릿
 	'audio-device': {
 		label: 'DAC·DAP·오디오 소품',
 		category: 'personal',
@@ -255,6 +273,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'tablet', label: '태블릿' }
 		]
 	},
+	// 소품·액세서리: 조명·모니터암·거치대·허브·장식·선반
 	lightbar: {
 		label: '모니터 조명',
 		category: 'accessory',
@@ -328,6 +347,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 			{ id: 'wall-washer', label: '벽 비춤 조명' }
 		]
 	},
+	// 전원: 벽 콘센트와 멀티탭(구멍 수를 입력받음)
 	outlet: { label: '벽 콘센트', category: 'power', layer: 'wall', hasPorts: true, glyphs: [BASIC] },
 	strip: { label: '멀티탭', category: 'power', layer: 'cable', hasPorts: true, glyphs: [BASIC] }
 };
@@ -335,10 +355,14 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 /** 화면 크기를 입력하지 않으면 입력란에 보이는 값과 같은 27인치로 저장합니다. */
 export const DEFAULT_SCREEN_INCH = 27;
 
+// 등록할 수 있는 종류 목록입니다(종류별 설정의 키).
 export const CUSTOM_KINDS: readonly ItemKind[] = keysOf(KIND_PRESETS);
+// 이름·브랜드의 최대 글자 수입니다.
 const CUSTOM_LIMITS = { name: 40, brand: 30 } as const;
+// 내 제품 id는 'custom-'으로 시작하는 짧은 영숫자여야 합니다(카탈로그 기본 제품 id와 겹치지 않게).
 const ID_PATTERN = /^custom-[\w-]{1,64}$/;
 
+// 등록 화면에서 입력받는 값입니다.
 export interface CustomProductInput {
 	id?: string;
 	name: string;
@@ -355,15 +379,20 @@ export interface CustomProductInput {
 
 /** 입력값으로 카탈로그 항목을 만듭니다. 층·분류는 종류에서 정합니다. */
 export function createCustomEntry(input: CustomProductInput): CatalogEntry {
+	// 종류의 설정을 가져옵니다.
 	const preset = KIND_PRESETS[input.kind];
+	// 값을 허용 범위(최소~최대) 안으로 맞춥니다.
 	const clamp = (value: number, key: keyof typeof SPEC_LIMITS) =>
 		Math.min(SPEC_LIMITS[key].max, Math.max(SPEC_LIMITS[key].min, value));
+	// 목록에 없는 그림 이름이면 그 종류의 첫 번째 그림으로 바꿉니다.
 	const glyph = preset.glyphs.some((option) => option.id === input.glyph)
 		? input.glyph
 		: preset.glyphs[0].id;
 	return {
+		// id가 없으면(새로 등록) 만들고, 있으면(수정) 그대로 씁니다.
 		id: input.id ?? `custom-${createId()}`,
 		custom: true,
+		// 이름·브랜드는 앞뒤 공백을 떼고 글자 수 한도에 맞춥니다.
 		name: input.name.trim().slice(0, CUSTOM_LIMITS.name),
 		...(input.brand.trim() ? { brand: input.brand.trim().slice(0, CUSTOM_LIMITS.brand) } : {}),
 		category: preset.category,
@@ -371,8 +400,10 @@ export function createCustomEntry(input: CustomProductInput): CatalogEntry {
 		layer: preset.layer,
 		width: clamp(input.width, 'width'),
 		depth: clamp(input.depth, 'depth'),
+		// 케이블 길이는 0까지 허용합니다(전원이 필요 없는 제품).
 		watts: clamp(input.watts, 'watts'),
 		cable: Math.min(SPEC_LIMITS.cable.max, Math.max(0, input.cable)),
+		// 해당하는 종류에만 선택 필드를 넣습니다(받침 필요·화면 크기·구 수와 정격 전력).
 		...(preset.requiresSupport ? { requiresSupport: true } : {}),
 		...(glyph ? { glyph } : {}),
 		...(preset.hasScreen
@@ -384,6 +415,7 @@ export function createCustomEntry(input: CustomProductInput): CatalogEntry {
 					ratedWatts: input.kind === 'outlet' ? 3520 : 2500
 				}
 			: {}),
+		// 전력을 입력했다면 "제조사 표기 값"으로 표시합니다.
 		...(input.watts > 0 ? { wattsBasis: 'listed' as const } : {})
 	};
 }
@@ -391,6 +423,7 @@ export function createCustomEntry(input: CustomProductInput): CatalogEntry {
 /** 파일이나 공유 링크에서 온 직접 등록 제품을 검사합니다. */
 export function parseCustomEntry(raw: unknown): CatalogEntry | null {
 	if (!isRecord(raw)) return null;
+	// 필드를 하나씩 꺼내 모양을 확인합니다. 하나라도 틀리면 null(건너뜀)입니다.
 	const { id, name, brand, kind, width, depth, watts, cable, diagonalInch, ports, glyph } = raw;
 	if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null;
 	if (typeof name !== 'string' || !name.trim() || name.length > CUSTOM_LIMITS.name) return null;
@@ -400,6 +433,7 @@ export function parseCustomEntry(raw: unknown): CatalogEntry | null {
 	// 'constructor' 같은 상속 속성 이름을 막기 위해 자기 속성만 있는 종류 목록(CUSTOM_KINDS)과 비교합니다.
 	const itemKind = CUSTOM_KINDS.find((candidate) => candidate === kind);
 	if (!itemKind) return null;
+	// 값이 유한한 숫자이고 허용 범위 안인지 봅니다(0은 항상 허용).
 	const inRange = (value: unknown, key: keyof typeof SPEC_LIMITS): value is number =>
 		finite(value) && value >= Math.min(0, SPEC_LIMITS[key].min) && value <= SPEC_LIMITS[key].max;
 	if (
@@ -410,6 +444,7 @@ export function parseCustomEntry(raw: unknown): CatalogEntry | null {
 	) {
 		return null;
 	}
+	// 검사를 통과한 값으로 항목을 다시 만들어, 파일에 끼어든 다른 필드는 버립니다.
 	return createCustomEntry({
 		id,
 		name,
@@ -433,6 +468,7 @@ export function parseCustomEntries(list: readonly unknown[]): {
 	entries: CatalogEntry[];
 	skipped: number;
 } {
+	// id를 키로 쌓아 같은 id는 마지막 것이 덮어씁니다.
 	const byId = new Map<string, CatalogEntry>();
 	let skipped = 0;
 	for (const item of list) {
