@@ -1,4 +1,10 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 카탈로그입니다. 기본 물건(크기별 일반 제품), 실제 제품(catalog-models), 쇼핑몰에서 가져온 제품을 한데 모으고,
+// 검색·규격 범위·내 제품 등록·id로 찾기를 맡습니다. 크기 단위는 cm, 전력은 W입니다.
+// ─────────────────────────────────────────────────────────────────────────────
+// SvelteMap은 값이 바뀌면 화면이 다시 그려지는 Map입니다(내 제품을 고치면 바로 반영하려고 씀).
 import { SvelteMap } from 'svelte/reactivity';
+// 실제 제품 목록(데이터 파일), 쇼핑몰 피드와 합치는 함수, 쇼핑몰 피드 스냅샷입니다.
 import { MODEL_ENTRIES } from './catalog-models';
 import { shopEntries, withShop } from './sync/from-shop';
 import { SHOP_FEED } from './sync/shop-feed';
@@ -14,6 +20,7 @@ import type {
 /** 치수와 전력은 흔한 제품을 기준으로 잡은 기본값입니다. 특정 제품의 사양이 아닙니다. */
 const GENERIC_ENTRIES: readonly CatalogEntry[] = [
 	{
+		// 가구 → 화면 → PC·게임기 … 순서의 일반 물건 목록입니다(각 항목: id, 이름, 분류, 종류, 크기, 층, 전력, 케이블).
 		id: 'desk-140',
 		name: '책상 140',
 		category: 'furniture',
@@ -279,6 +286,7 @@ export const LISTED_CATALOG: readonly CatalogEntry[] = CATALOG.filter(
 
 /** 도면에 그리는 순서입니다. 바닥 물건 위에 배선, 벽, 패드, 책상 위 물건, 조명·암 순서로 겹칩니다. */
 export const LAYER_ORDER: Record<ItemLayer, number> = {
+	// 숫자가 클수록 위에 그려집니다.
 	floor: 0,
 	cable: 1,
 	wall: 2,
@@ -299,6 +307,7 @@ export const CATEGORY_KEYS = [
 	'power'
 ] as const satisfies readonly CatalogCategory[];
 
+// 분류의 화면 표시 이름입니다.
 export const CATEGORY_LABELS: Record<CatalogCategory, string> = {
 	furniture: '가구',
 	display: '화면',
@@ -310,6 +319,7 @@ export const CATEGORY_LABELS: Record<CatalogCategory, string> = {
 	power: '전원'
 };
 
+// 소비 전력 값의 출처를 설명하는 문구입니다(전력 값 옆에 보여 줌).
 export const WATTS_BASIS_LABELS: Record<WattsBasis, string> = {
 	max: '제조사 표기 최대 소비 전력',
 	typical: '일반 사용 소비 전력 (판매처 표기)',
@@ -326,6 +336,7 @@ export const WATTS_BASIS_LABELS: Record<WattsBasis, string> = {
 /** 검색어와 비교하기 위해 공백과 대소문자를 없앱니다. */
 const normalize = (text: string) => text.toLowerCase().replace(/[\s·()-]/g, '');
 
+// 영문 브랜드를 한글로도 검색할 수 있도록 하는 대응표입니다(예: "삼성"으로 Samsung 제품 찾기).
 const BRAND_KOREAN: Record<string, string> = {
 	Samsung: '삼성',
 	LG: '엘지',
@@ -363,10 +374,13 @@ const BRAND_KOREAN: Record<string, string> = {
 	Gigabyte: '기가바이트'
 };
 
+/** 검색어가 제품의 브랜드·이름·분류·별칭에 모두 들어 있는지 봅니다. */
 export function matchesCatalogQuery(entry: CatalogEntry, query: string): boolean {
 	// 띄어 쓴 낱말이 모두 들어 있으면 찾은 것으로 봅니다. 예: 'ps5 pro'
+	// 띄어 쓴 낱말이 모두 들어 있으면 찾은 것으로 봅니다. 검색어가 비면 모두 보여 줍니다.
 	const needles = query.split(/\s+/).map(normalize).filter(Boolean);
 	if (needles.length === 0) return true;
+	// 제품에서 검색 대상이 되는 글자를 한 줄로 이어 붙입니다(브랜드는 한글 이름도 함께).
 	const haystack = [
 		entry.brand ?? '',
 		entry.brand ? (BRAND_KOREAN[entry.brand] ?? '') : '',
@@ -375,6 +389,7 @@ export function matchesCatalogQuery(entry: CatalogEntry, query: string): boolean
 		...(entry.keywords ?? [])
 	].join(' ');
 	const target = normalize(haystack);
+	// 모든 낱말이 들어 있어야 찾은 것입니다.
 	return needles.every((needle) => target.includes(needle));
 }
 
@@ -404,20 +419,25 @@ const customById = new SvelteMap<string, CatalogEntry>();
 /** 이미 등록된 것은 그대로 둡니다. 배치도에 담긴 옛 사본이 최신 정의를 덮지 않게 합니다. */
 export function registerCustomEntries(entries: readonly CatalogEntry[] = [], override = false) {
 	for (const entry of entries) {
+		// override가 true일 때만 이미 있는 정의를 덮어씁니다.
 		if (override || !customById.has(entry.id)) customById.set(entry.id, entry);
 	}
 }
 
+/** 내 제품 등록을 지웁니다. */
 export function unregisterCustomEntry(id: string) {
 	customById.delete(id);
 }
 
+// 기본 카탈로그를 id로 바로 찾기 위한 표입니다(한 번만 만듦).
 const byId = new Map(CATALOG.map((entry) => [entry.id, entry]));
 
+/** id로 제품을 찾습니다. 기본 카탈로그를 먼저, 없으면 내 제품에서 찾고, 없으면 undefined입니다. */
 export function findCatalogEntry(id: string): CatalogEntry | undefined {
 	return byId.get(id) ?? customById.get(id);
 }
 
+/** id로 제품을 찾습니다. 없으면 오류를 던집니다(있다고 믿고 쓰는 곳용). */
 export function getCatalogEntry(id: string): CatalogEntry {
 	const entry = byId.get(id) ?? customById.get(id);
 	if (!entry) throw new Error(`알 수 없는 카탈로그 항목: ${id}`);
@@ -428,6 +448,7 @@ export function getCatalogEntry(id: string): CatalogEntry {
 export function resolveEntry(item: Pick<ItemData, 'catalogId' | 'specs'>): CatalogEntry {
 	const base = getCatalogEntry(item.catalogId);
 	if (!item.specs) return base;
+	// 원본을 건드리지 않게 복사한 뒤, 사용자가 바꾼 규격만 덮어씁니다.
 	const merged = { ...base };
 	for (const key of SPEC_KEYS) {
 		const value = item.specs[key];

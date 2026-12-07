@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 왼쪽 "물건 추가" 패널입니다. 카탈로그를 분류별로 접어 보여 주고, 검색·최근 추가 목록·내 제품(직접 등록, 파일 내보내기·가져오기)을 다룹니다.
 	import { onMount } from 'svelte';
 	import { downloadText, readTextFile } from '#shared/lib/file';
 	import { Button, Icon, LiveMessage } from '#shared/ui';
@@ -22,6 +23,7 @@
 
 	let { session }: { session: EditorSession } = $props();
 
+	// query: 검색어. mine: 내 제품 목록. dialogOpen·editing: 등록/수정 대화상자 상태. fileError·fileNote: 파일 작업 결과 안내.
 	let query = $state('');
 	let mine = $state.raw<CatalogEntry[]>([]);
 	let dialogOpen = $state(false);
@@ -29,6 +31,7 @@
 	let fileInput = $state<HTMLInputElement>();
 	let fileError = $state('');
 	let fileNote = $state('');
+	// 가져오기가 진행 중인지(중복 실행을 막음).
 	let importing = false;
 
 	// 최근에 놓은 물건은 이 브라우저에만 기억하는 편의 기능입니다. 저장소를 못 쓰면 없이 동작합니다.
@@ -37,6 +40,7 @@
 	let recentIds = $state<string[]>([]);
 	let opened = $state<Record<string, boolean>>({});
 
+	// 저장된 최근 목록을 읽습니다. 형식이 틀리거나 저장소를 못 쓰면 빈 목록입니다.
 	function readRecent(): string[] {
 		try {
 			const value: unknown = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
@@ -49,6 +53,7 @@
 		}
 	}
 
+	// 물건을 놓고 최근 목록의 맨 앞에 올립니다(같은 id는 중복 제거, 최대 6개).
 	function add(id: string) {
 		// 한도에 걸려 놓지 못한 물건은 최근 목록에 넣지 않습니다.
 		if (!session.canAddItem) return;
@@ -61,6 +66,7 @@
 		}
 	}
 
+	// 저장소에서 내 제품 목록을 다시 읽습니다(실패하면 빈 목록).
 	async function refresh() {
 		try {
 			mine = await listCustomProducts();
@@ -69,6 +75,7 @@
 		}
 	}
 
+	// 화면이 뜨면 최근 목록과 내 제품을 읽고, 다른 탭의 내 제품 변경 알림을 구독합니다(정리 함수가 구독을 해제).
 	onMount(() => {
 		recentIds = readRecent();
 		void refresh();
@@ -83,6 +90,7 @@
 		dialogOpen = true;
 	}
 
+	// 등록·수정 대화상자에서 저장했을 때: 새로 놓겠다고 했으면 바로 배치도에 추가합니다.
 	async function handleSaved(entry: CatalogEntry, place: boolean) {
 		await refresh();
 		if (place) add(entry.id);
@@ -110,6 +118,7 @@
 		fileError = '';
 		fileNote = '';
 		try {
+			// 크기를 먼저 확인한 뒤 글자로 읽고, 형식을 검사합니다. 문제가 있으면 오류만 보이고 저장하지 않습니다.
 			const read = await readTextFile(file, PLAN_FILE_MAX_BYTES);
 			if (!read.ok) {
 				fileError = read.error;
@@ -120,6 +129,7 @@
 				fileError = parsed.error;
 				return;
 			}
+			// 이미 있는 id는 "바뀐 제품", 없으면 "새 제품"으로 세어 결과 안내문에 씁니다.
 			const known = new Set(mine.map((entry) => entry.id));
 			const updated = parsed.entries.filter((entry) => known.has(entry.id)).length;
 			await saveCustomProducts(parsed.entries);
@@ -139,7 +149,9 @@
 		}
 	}
 
+	// 검색 중인지(검색 중에는 최근 목록을 숨기고 분류를 모두 펼침).
 	const searching = $derived(query.trim() !== '');
+	// 최근 목록의 id를 제품으로 바꿉니다(지워진 제품은 건너뜀).
 	const recent = $derived(
 		recentIds
 			.map(
@@ -151,6 +163,7 @@
 
 	const mineFiltered = $derived(mine.filter((entry) => matchesCatalogQuery(entry, query)));
 
+	// 분류별로 검색어에 맞는 제품만 모읍니다.
 	const groups = $derived(
 		CATEGORY_KEYS.map((category) => ({
 			category,
@@ -165,6 +178,7 @@
 	);
 </script>
 
+<!-- 제품 한 줄: 브랜드·이름·크기(가로×세로)를 보이고, 누르면 배치도에 추가합니다. 추정 치수는 "추정"으로 표시합니다. -->
 {#snippet row(entry: CatalogEntry)}
 	<li>
 		<button type="button" disabled={!session.canAddItem} onclick={() => add(entry.id)}>
@@ -188,6 +202,7 @@
 	{#if !session.canAddItem}
 		<p class="limit">물건은 {PLAN_LIMITS.items}개까지 놓을 수 있습니다.</p>
 	{/if}
+	<!-- 검색 입력란: 결과 개수는 role=status로 알려 스크린리더 사용자도 결과 수를 압니다. -->
 	<div class="search">
 		<label for="catalog-search">모델명이나 제조사로 찾기</label>
 		<input
@@ -200,6 +215,7 @@
 		/>
 		<p id="catalog-count" class="measure" role="status">{count}개</p>
 	</div>
+	<!-- 내 제품 영역: 등록·고치기·파일 내보내기/가져오기 -->
 	<details open class="mine">
 		<summary>내 제품 <span class="measure">{mine.length}</span></summary>
 		<p class="hint">
@@ -254,6 +270,7 @@
 			찾는 물건이 없습니다. 비슷한 크기의 기본 물건을 놓고 규격을 직접 입력해 주세요.
 		</p>
 	{/if}
+	<!-- 최근 추가한 물건(검색 중이 아닐 때만) -->
 	{#if !searching && recent.length > 0}
 		<details open class="recent">
 			<summary>최근 추가한 물건 <span class="measure">{recent.length}</span></summary>

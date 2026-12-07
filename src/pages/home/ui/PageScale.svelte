@@ -1,27 +1,33 @@
 <script lang="ts">
+	// 첫 화면 오른쪽의 세로 눈금자(스크롤바 대용)입니다. 현재 스크롤 위치를 보여 주고, 끌거나 눌러서 스크롤할 수 있습니다.
 	import { onMount } from 'svelte';
 	import type { ScrollTracker } from '../model/scroll.svelte';
 
 	let { tracker }: { tracker: ScrollTracker } = $props();
 
+	// root: 눈금자 요소. height: 눈금자 높이(px). dragging: 끌고 있는지.
 	let root = $state<HTMLDivElement>();
 	let height = $state(0);
 	let dragging = $state(false);
 
+	// 손잡이 높이(px). 손잡이 위치와 구간 이름 글자 위치를 진행률에서 계산합니다.
 	const THUMB = 8;
 	const thumbY = $derived(Math.round(tracker.progress * Math.max(0, height - THUMB)));
 	const labelY = $derived(Math.min(Math.max(thumbY - 8, 0), Math.max(0, height - 24)));
 
+	// 눈금자가 있는 동안 문서에 has-scale 표시를 달아, 기본 스크롤바를 숨기는 스타일이 적용되게 합니다.
 	onMount(() => {
 		document.documentElement.classList.add('has-scale');
 		return () => document.documentElement.classList.remove('has-scale');
 	});
 
+	// 포인터가 눈금자의 어느 비율(0~1) 위치인지 구합니다.
 	function ratio(event: PointerEvent) {
 		const rect = root?.getBoundingClientRect();
 		return rect && rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0;
 	}
 
+	// 누르면 그 위치로 스크롤하고 끌기를 시작합니다(포인터를 잡아 눈금자 밖으로 나가도 계속 받음).
 	function handleDown(event: PointerEvent) {
 		event.preventDefault();
 		dragging = true;
@@ -29,6 +35,7 @@
 		tracker.scrollToProgress(ratio(event), false);
 	}
 
+	// 끄는 동안에는 즉시(부드러운 이동 없이) 따라가게 합니다.
 	function handleMove(event: PointerEvent) {
 		if (dragging) tracker.scrollToProgress(ratio(event), true);
 	}

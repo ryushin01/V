@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 오른쪽 패널의 "점검" 영역입니다. 소비 전력·콘센트 구·합계 요약과 점검 결과(오류·주의·통과) 목록을 보여 줍니다.
 	import { Icon, type IconName } from '#shared/ui';
 	import type { Finding } from '#entities/plan';
 	import type { EditorSession } from '../model/session.svelte';
@@ -6,12 +7,14 @@
 	let { session }: { session: EditorSession } = $props();
 
 	const analysis = $derived(session.analysis);
+	// 심각도별 아이콘과 글자 이름입니다. 색만으로 구분하지 않고 아이콘과 글자를 함께 둡니다.
 	const SEVERITY: Record<Finding['severity'], { icon: IconName; label: string }> = {
 		error: { icon: 'stop', label: '오류' },
 		warning: { icon: 'alert', label: '주의' },
 		ok: { icon: 'check', label: '통과' }
 	};
 
+	// 결과를 누르면 관련된 첫 물건을 선택하고 도면에서 그 물건으로 초점을 옮깁니다.
 	function reveal(finding: Finding) {
 		const [first] = finding.itemIds;
 		if (!first) return;
@@ -22,6 +25,7 @@
 
 <section class="panel" aria-labelledby="review-heading">
 	<h2 id="review-heading">점검</h2>
+	<!-- 요약: 이름(dt)과 값(dd)을 짝지은 정의 목록 -->
 	<dl class="totals">
 		<div>
 			<dt>소비 전력</dt>
@@ -43,6 +47,7 @@
 
 	<p class="summary">오류 {analysis.errorCount}건 · 주의 {analysis.warningCount}건</p>
 
+	<!-- 점검 결과가 없으면 안내 문구, 있으면 목록(관련 물건이 없는 결과는 버튼을 비활성화) -->
 	{#if analysis.findings.length === 0}
 		<p class="empty">물건을 놓으면 겹침, 동선, 시청 거리, 전력을 점검합니다.</p>
 	{:else}
@@ -136,6 +141,7 @@
 		cursor: pointer;
 	}
 
+	/* 누를 수 없는 결과(관련 물건 없음)는 손 모양 커서를 쓰지 않습니다. */
 	button:disabled {
 		cursor: default;
 	}

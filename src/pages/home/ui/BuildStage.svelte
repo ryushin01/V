@@ -1,4 +1,6 @@
 <script lang="ts">
+	// 첫 화면의 "선에서 배치도까지" 구간입니다. 스크롤을 내리면 벽 → 문·창문 → 격자 → 가구 → … → 점검 순서로 예시 방이 완성되는 모습을
+	// 고정된 화면(sticky) 위에서 보여 줍니다. 동작 줄이기를 켠 사용자에게는 스크롤과 상관없이 완성된 모습을 보여 줍니다.
 	import { prefersReducedMotion } from 'svelte/motion';
 	import {
 		analyzePlan,
@@ -10,8 +12,10 @@
 	} from '#entities/plan';
 	import type { ScrollTracker } from '../model/scroll.svelte';
 
+	// tracker: 스크롤 위치, plan: 보여 줄 예시 배치도.
 	let { tracker, plan }: { tracker: ScrollTracker; plan: PlanData } = $props();
 
+	// 8단계의 제목과 설명입니다.
 	const STEPS = [
 		['벽', '방의 가로와 세로를 cm로 정합니다.'],
 		['문과 창문', '문이 여닫히는 공간까지 함께 잡습니다.'],
@@ -24,6 +28,7 @@
 	] as const;
 
 	/** 물건 종류별로 나타나는 단계입니다. */
+	// 물건 종류마다 몇 번째 단계에서 나타나는지(0부터).
 	const STEP_OF_KIND: Record<string, number> = {
 		desk: 3,
 		stand: 3,
@@ -41,24 +46,32 @@
 		outlet: 6,
 		strip: 6
 	};
+	// 마지막 단계 번호와 도면 둘레 여백(cm).
 	const LAST = STEPS.length - 1;
 	const MARGIN = 44;
 
+	// section: 이 구간 요소. sceneWidth: 도면 영역 너비(px, 글자·선 배율 계산용).
 	let section = $state<HTMLElement>();
 	let sceneWidth = $state(0);
 
+	// 동작 줄이기 설정.
 	const reduced = $derived(prefersReducedMotion.current);
+	// 이 구간 안에서의 진행률(0~1): 구간이 화면에 고정되어 있는 동안의 스크롤 거리 비율입니다. 동작 줄이기면 항상 완료(1).
 	const progress = $derived.by(() => {
 		if (reduced || !section) return reduced ? 1 : 0;
 		const distance = section.offsetHeight - tracker.viewport;
 		return distance > 0 ? Math.min(1, Math.max(0, (tracker.y - section.offsetTop) / distance)) : 0;
 	});
+	// 진행률로 현재 단계를 정하고, 첫 단계(벽)는 선이 그려지는 정도(wallDraw)로 따로 표현합니다.
 	const step = $derived(Math.min(LAST, Math.floor(progress * STEPS.length)));
 	const wallDraw = $derived(step > 0 ? 1 : progress * STEPS.length);
 	const percent = $derived(String(Math.round(progress * 100)).padStart(3, '0'));
 
+	// 도면의 1cm당 화면 픽셀(X-ray 글자 크기 계산용).
 	const scale = $derived(sceneWidth > 0 ? sceneWidth / (plan.room.width + MARGIN * 2) : 1);
+	// 예시 배치도를 점검해 전원 연결선과 결과 요약(마지막 단계)에 씁니다.
 	const analysis = $derived(analyzePlan(plan.room, plan.items));
+	// 물건마다 나타날 단계를 붙입니다(표에 없는 종류는 가구 단계).
 	const pieces = $derived(
 		plan.items.map((item) => {
 			const entry = resolveEntry(item);
@@ -66,12 +79,14 @@
 		})
 	);
 	const byId = $derived(new Map(plan.items.map((item) => [item.id, item])));
+	// 50cm 간격의 격자선 위치입니다.
 	const gridLines = $derived({
 		x: Array.from({ length: Math.floor(plan.room.width / 50) }, (_, i) => (i + 1) * 50),
 		y: Array.from({ length: Math.floor(plan.room.depth / 50) }, (_, i) => (i + 1) * 50)
 	});
 </script>
 
+<!-- 스크롤 길이를 확보하려고 구간 높이를 480vh로 두고, 안쪽 stage를 화면에 고정합니다. -->
 <section
 	bind:this={section}
 	id="build"
@@ -86,6 +101,7 @@
 				<span lang="en">BUILD</span> <b data-testid="build-percent">{percent}%</b>
 			</p>
 			<h2 id="build-heading" class="display-2">선에서 <br />배치도까지.</h2>
+			<!-- 단계 목록: 현재 단계는 aria-current="step"으로 알립니다. 현재가 아닌 단계의 설명은 접어 둡니다. -->
 			<ol>
 				{#each STEPS as [title, body], index (title)}
 					<li
@@ -104,6 +120,7 @@
 		</div>
 
 		<div class="board" bind:clientWidth={sceneWidth}>
+			<!-- 도면: 격자 → 방 → (첫 단계에는 벽 그리기 선) → 전원 선 → 물건 → X-ray 순서로 겹치고, 각 층은 해당 단계에 도달하면 나타납니다(class:on). -->
 			<svg
 				viewBox={`${-MARGIN} ${-MARGIN} ${plan.room.width + MARGIN * 2} ${plan.room.depth + MARGIN * 2}`}
 				role="img"
@@ -153,6 +170,7 @@
 					/>
 				</g>
 			</svg>
+			<!-- 마지막 단계에서 점검 결과 요약을 보여 줍니다. -->
 			<p class="result measure" class:on={step >= LAST}>
 				오류 {analysis.errorCount}건 · 주의 {analysis.warningCount}건 · {analysis.power.totalWatts.toLocaleString(
 					'ko-KR'
@@ -163,6 +181,8 @@
 </section>
 
 <style>
+	/* 구간 높이는 스크롤 길이를 만들고, stage는 화면에 고정(sticky)됩니다. 동작 줄이기(.static)에서는 고정을 풉니다. */
+
 	.build {
 		position: relative;
 		height: 480vh;

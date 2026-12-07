@@ -1,4 +1,8 @@
 <script lang="ts">
+	// 편집 화면 전체입니다. 배치도를 불러와 EditorSession을 만들고, 자동 저장·다른 탭과의 동기화·되돌리기 단축키를 맡으며
+	// 물건 목록 / 도면 / 속성·점검 세 영역을 배치합니다.
+	//
+	// getAbortSignal: 화면이 다시 그려지거나 사라질 때 취소 신호를 얻습니다. untrack: 값을 읽어도 효과가 다시 돌지 않게 합니다.
 	import { getAbortSignal, onDestroy, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button, PageMeta } from '#shared/ui';
@@ -9,6 +13,7 @@
 		savePlan,
 		type PlanData
 	} from '#entities/plan';
+	// 자동 저장이 "내용이 바뀌었는지" 알아내는 지문 함수와 편집 세션 클래스입니다.
 	import { createPlanFingerprint } from '../model/autosave';
 	import { EditorSession } from '../model/session.svelte';
 	import CatalogPanel from './CatalogPanel.svelte';
@@ -20,10 +25,14 @@
 	import RoomForm from './RoomForm.svelte';
 	import UnderlayForm from './UnderlayForm.svelte';
 
+	// id: 주소에서 받은 배치도 id.
 	let { id }: { id: string } = $props();
 
+	// 편집 세션(불러오기 전에는 null). 통째로 바꿔 끼우므로 $state.raw를 씁니다.
 	let session = $state.raw<EditorSession | null>(null);
+	// 불러오기 상태: 불러오는 중 / 준비됨 / 없음 / 다른 탭에서 삭제됨 / 실패.
 	let loadState = $state<'loading' | 'ready' | 'missing' | 'deleted' | 'failed'>('loading');
+	// 저장 상태: 저장됨 / 저장 중 / 오류(툴바에 보여 줌).
 	let saveStatus = $state<'saved' | 'saving' | 'error'>('saved');
 	/** 이 탭이 마지막으로 불러오거나 저장한 내용의 저장 시각. 다른 탭이 더 늦게 저장했는지 비교합니다. */
 	let knownUpdatedAt = 0;
@@ -44,6 +53,7 @@
 			});
 	});
 
+	// 마지막 변경 뒤 0.3초가 지나면 저장합니다(입력 중에 저장을 너무 자주 하지 않으려고 모아서 처리).
 	const SAVE_DELAY_MS = 300;
 	/**
 	 * 아직 저장소에 넘기지 않은 변경과, 예약할 때 계산한 비교값입니다. 저장이 끝나면 이 비교값을 그대로
@@ -59,13 +69,16 @@
 	/** 이 탭 사정(저장하지 않은 변경, 끌기)으로 다른 탭의 변경을 미뤄 두었는지 */
 	let syncWanted = false;
 
+	// 저장 시각을 뺀 내용의 지문을 만드는 함수입니다.
 	const fingerprint = createPlanFingerprint();
 
+	// 변경 내용을 IndexedDB에 저장합니다.
 	function persist({ plan, print }: { plan: PlanData; print: string }) {
 		pending = null;
 		inFlight += 1;
 		// 다른 탭과 저장 순서를 비교하도록, 변경을 캡처한 때가 아니라 저장소에 쓰는 때의 시각을 붙입니다.
 		const stamped = { ...plan, updatedAt: Date.now() };
+		// 저장이 끝나면 확인값을 갱신하고, 그사이 새 변경이 있었으면 "저장 중"으로 둡니다.
 		savePlan(stamped)
 			.then(
 				() => {
@@ -82,6 +95,7 @@
 			});
 	}
 
+	// 기다리는 중인 저장을 지금 바로 실행합니다.
 	function flush() {
 		clearTimeout(timer);
 		if (pending) persist(pending);
@@ -150,6 +164,7 @@
 	}
 
 	$effect(() =>
+		// 다른 탭의 저장·삭제 알림을 받으면 내용을 다시 읽습니다. 이 탭이 이미 아는 시각이면 건너뜁니다.
 		onPlanChange((change) => {
 			// 내 제품 변경은 물건 목록(CatalogPanel)이 다시 읽습니다.
 			if (change.type === 'products' || change.id !== id) return;
@@ -169,10 +184,12 @@
 		else void syncFromStorage();
 	}
 
+	// Ctrl/⌘+Z는 되돌리기, Ctrl/⌘+Shift+Z·Y는 다시 실행입니다.
 	function handleKeydown(event: KeyboardEvent) {
 		if (!session || !(event.ctrlKey || event.metaKey)) return;
 		// 입력란에서 누른 Ctrl+Z는 브라우저의 글자 되돌리기에 맡깁니다.
 		if (event.target instanceof Element && event.target.matches('input, textarea, select')) return;
+		// 대소문자와 상관없이 같은 키로 봅니다.
 		const key = event.key.toLowerCase();
 		if (key === 'z' && !event.shiftKey) {
 			event.preventDefault();
@@ -183,8 +200,10 @@
 		}
 	}
 
+	// 탭 제목: 배치도 이름을 넣어 탭마다 구분되게 합니다.
 	const pageTitle = $derived(session ? `${session.savedName} 편집 | V` : '배치도 편집 | V');
 
+	// 불러오지 못했을 때 보여 줄 제목과 설명입니다.
 	const MESSAGES = {
 		missing: ['배치도를 찾을 수 없습니다', '이 브라우저에 저장된 배치도만 열 수 있습니다.'],
 		deleted: ['배치도가 삭제되었습니다', '다른 탭에서 이 배치도를 삭제했습니다.'],
@@ -193,13 +212,16 @@
 			'브라우저 저장소를 사용할 수 없는 상태입니다. 비공개 창이라면 일반 창에서 열어 주세요.'
 		]
 	} as const;
+	// 상태에 맞는 문구를 고릅니다(알 수 없으면 "찾을 수 없음").
 	const message = $derived(
 		MESSAGES[loadState === 'deleted' || loadState === 'failed' ? loadState : 'missing']
 	);
 </script>
 
+<!-- 탭 제목을 정하고 검색 엔진에는 노출하지 않습니다(noindex). -->
 <PageMeta title={pageTitle} noindex />
 
+<!-- 창에서 키보드·페이지 숨김/표시 이벤트를 받습니다(숨겨질 때 저장, 뒤로가기로 돌아오면 동기화). -->
 <svelte:window
 	onkeydown={handleKeydown}
 	onpagehide={flush}
@@ -209,10 +231,13 @@
 />
 <svelte:document onvisibilitychange={handleVisibility} />
 
+<!-- 준비되면 편집 화면을, 불러오는 중이면 안내를, 그 밖에는 오류 안내와 목록으로 가는 링크를 보여 줍니다. -->
 {#if session && loadState === 'ready'}
 	<div class="editor">
+		<!-- 키보드 사용자가 도구 모음을 건너뛰고 도면으로 바로 갈 수 있는 링크 -->
 		<a class="skip-link" href="#stage">배치도로 바로가기</a>
 		<EditorToolbar {session} {saveStatus} />
+		<!-- 가운데 도면을 중심으로 왼쪽은 물건 목록, 오른쪽은 선택한 물건 또는 방 설정·점검·물건 목록입니다. -->
 		<main class="workspace">
 			<h1 class="sr-only">{session.savedName} 편집</h1>
 			<aside class="side" aria-label="물건 목록"><CatalogPanel {session} /></aside>
@@ -221,6 +246,7 @@
 			</section>
 			<aside class="side right" aria-label="속성과 점검">
 				{#if session.selected}
+					<!-- 선택한 물건이 바뀌면 입력란을 새로 그려 이전 값이 남지 않게 합니다. -->
 					{#key session.selected.id}
 						<ItemForm {session} item={session.selected} />
 					{/key}
@@ -232,6 +258,7 @@
 				<ItemList {session} />
 			</aside>
 		</main>
+		<!-- 스크린리더에만 읽히는 안내문(예: "책상을 추가했습니다") -->
 		<p class="sr-only" role="status">{session.announcement}</p>
 	</div>
 {:else if loadState === 'loading'}
@@ -245,6 +272,8 @@
 {/if}
 
 <style>
+	/* 넓은 화면은 3열(물건 목록·도면·속성), 1100px 이하에서는 위아래로 쌓습니다. */
+
 	.editor {
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);

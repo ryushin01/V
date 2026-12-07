@@ -1,5 +1,7 @@
 <script lang="ts">
+	// 편집 화면 위쪽 도구 모음입니다. 배치도 이름, 저장 상태, 되돌리기·공유·내보내기·그림 저장·단축키 안내, 테마·X-ray 전환을 둡니다.
 	import { resolve } from '$app/paths';
+	// 파일 내려받기, 공용 화면 부품, 공유 링크 만들기·PNG 만들기 함수, 테마·X-ray 스위치입니다.
 	import { downloadBlob, downloadText } from '#shared/lib/file';
 	import { BrandMark, Button, Dialog, Icon, LiveMessage } from '#shared/ui';
 	import { encodePlan, renderPlanImage, stringifyPlan } from '#entities/plan';
@@ -7,18 +9,23 @@
 	import { xray, XrayToggle } from '#features/toggle-xray';
 	import type { EditorSession } from '../model/session.svelte';
 
+	// 저장 상태: 저장됨 / 저장 중 / 오류.
 	type SaveStatus = 'saved' | 'saving' | 'error';
 
+	// session: 편집 세션, saveStatus: 부모(EditorPage)가 알려 주는 저장 상태.
 	let { session, saveStatus }: { session: EditorSession; saveStatus: SaveStatus } = $props();
 
+	// 단축키 안내 대화상자가 열려 있는지.
 	let helpOpen = $state(false);
 
+	// 저장 상태를 화면에 보여 줄 글자.
 	const SAVE_LABEL: Record<SaveStatus, string> = {
 		saved: '저장됨',
 		saving: '저장 중',
 		error: '저장 실패: 파일로 내보내 보관해 주세요'
 	};
 
+	// 단축키 안내 표(키, 동작).
 	const SHORTCUTS = [
 		['방향키', '선택한 물건 10cm 이동'],
 		['Shift + 방향키', '1cm 이동'],
@@ -31,12 +38,14 @@
 		['Shift + 끌기', '격자 맞춤 없이 이동']
 	] as const;
 
+	// 공유 대화상자의 열림 여부, 만든 링크 주소, 안내 문구.
 	let shareOpen = $state(false);
 	let shareUrl = $state('');
 	let shareStatus = $state('');
 	/** 메신저에 따라 이보다 긴 주소가 잘릴 수 있습니다. */
 	const LONG_LINK = 2000;
 
+	// 공유 링크를 만들어 대화상자를 엽니다. 배치도를 압축·인코딩한 값을 주소의 # 뒤에 붙입니다(서버로 가지 않음).
 	async function openShare() {
 		shareUrl = '';
 		shareStatus = '';
@@ -49,6 +58,7 @@
 		}
 	}
 
+	// 링크를 클립보드에 복사합니다. 브라우저가 막으면 직접 복사하라고 안내합니다.
 	async function copyShare() {
 		try {
 			await navigator.clipboard.writeText(shareUrl);
@@ -61,11 +71,13 @@
 	/** 파일 이름에 쓸 수 없는 글자를 바꾼 배치도 이름 */
 	const fileName = $derived(session.savedName.replace(/[\\/:*?"<>|]/g, '_'));
 
+	// 배치도를 JSON 파일로 내려받습니다.
 	function exportFile() {
 		downloadText(`${fileName}.json`, stringifyPlan(session.toData()));
 		session.announcement = 'JSON 파일로 내보냈습니다.';
 	}
 
+	// 그림을 만드는 중인지(중복 클릭을 막음).
 	let drawing = $state(false);
 
 	/** 지금 테마·X-ray 색 그대로 방 전체를 PNG로 내려받습니다(금액은 그림에 없음). */
@@ -73,6 +85,7 @@
 		if (drawing) return;
 		drawing = true;
 		try {
+			// 지금 테마의 종이색을 읽어 그림 배경색으로 씁니다.
 			const background = getComputedStyle(document.documentElement)
 				.getPropertyValue('--paper')
 				.trim();
@@ -87,9 +100,11 @@
 	}
 </script>
 
+<!-- 로고(목록으로) · 이름 입력 · 저장 상태 · 동작 버튼 순서입니다. -->
 <header class="toolbar">
 	<a class="mark" href={resolve('/')} aria-label="V 배치도 목록으로"><BrandMark /></a>
 	<div class="name">
+		<!-- 이름 입력란: 눈에는 안 보이는 레이블을 스크린리더용으로 둡니다. 입력란을 떠나면 이름을 확정합니다. -->
 		<label class="sr-only" for="plan-name">배치도 이름</label>
 		<input
 			id="plan-name"
@@ -104,12 +119,14 @@
 	<p class="status measure" class:failed={saveStatus === 'error'}>
 		{SAVE_LABEL[saveStatus]}
 	</p>
+	<!-- 저장 실패만 스크린리더에 알립니다. -->
 	<LiveMessage
 		srOnly
 		message={saveStatus === 'error'
 			? '저장하지 못했습니다. 내보내기로 파일을 받아 보관해 주세요.'
 			: ''}
 	/>
+	<!-- 아이콘만 있는 버튼은 aria-label로 이름을 붙입니다. 되돌릴 것이 없으면 비활성화합니다. -->
 	<div class="actions">
 		<Button
 			size="sm"
@@ -138,6 +155,7 @@
 	</div>
 </header>
 
+<!-- 공유 대화상자: 주소 입력란(읽기 전용, 선택하면 전체 선택)과 복사 버튼, 상태 안내(role=status). -->
 <Dialog bind:open={shareOpen} title="공유 링크">
 	<p class="share-note">
 		받은 사람은 이 배치를 보고 자기 브라우저로 복사할 수 있습니다. 금액은 링크에 넣지 않습니다.
@@ -162,6 +180,7 @@
 	{/snippet}
 </Dialog>
 
+<!-- 단축키 안내 대화상자: 정의 목록(dl)으로 키와 동작을 짝지어 보여 줍니다. -->
 <Dialog bind:open={helpOpen} title="키보드 조작">
 	<dl class="keys">
 		{#each SHORTCUTS as [key, action] (key)}
@@ -177,6 +196,8 @@
 </Dialog>
 
 <style>
+	/* 도구 모음은 좁아지면 줄바꿈하고, 버튼은 조작 크기를 44px 안팎으로 유지합니다. */
+
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;

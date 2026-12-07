@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 내 제품 등록·수정 대화상자입니다. 종류를 고르면 놓이는 층·분류가 정해지고, 이름·크기·전력·그림을 입력받아 저장합니다.
 	import { tick } from 'svelte';
 	import { Button, Dialog, LiveMessage, NumberField, Select } from '#shared/ui';
 	import {
@@ -18,6 +19,7 @@
 	} from '#entities/plan';
 
 	interface Props {
+		/** 열림 여부(부모와 양방향으로 묶음) */
 		open: boolean;
 		/** 고칠 제품. 없으면 새로 등록합니다. */
 		editing: CatalogEntry | null;
@@ -27,6 +29,7 @@
 
 	let { open = $bindable(), editing, onsaved, ondeleted }: Props = $props();
 
+	// 새로 등록할 때 입력란의 처음 값입니다.
 	const EMPTY: CustomProductInput = {
 		name: '',
 		brand: '',
@@ -38,6 +41,7 @@
 		glyph: ''
 	};
 
+	// input: 입력 중인 값. place: 저장하고 바로 배치도에 놓을지. nameError·saveError: 오류 문구. busy: 저장·삭제 중인지.
 	let input = $state<CustomProductInput>({ ...EMPTY });
 	let place = $state(true);
 	let nameError = $state('');
@@ -46,6 +50,7 @@
 	let busy = false;
 
 	// 창을 열 때마다 입력값을 새로 채웁니다.
+	// 창이 열릴 때마다 수정이면 그 제품의 값으로, 새 등록이면 빈 값으로 입력란을 채웁니다.
 	$effect(() => {
 		if (!open) return;
 		input = editing ? toCustomInput(editing) : { ...EMPTY };
@@ -55,10 +60,12 @@
 		busy = false;
 	});
 
+	// 선택한 종류의 설정과, 지금 입력값으로 만든 미리보기 제품입니다(이름이 비면 "미리보기").
 	const preset = $derived(KIND_PRESETS[input.kind]);
 	const preview = $derived(createCustomEntry({ ...input, name: input.name || '미리보기' }));
 	const title = $derived(editing ? '내 제품 고치기' : '제품 등록');
 
+	// 종류를 바꾸면 그림도 그 종류의 첫 번째 그림으로 맞춥니다(다른 종류의 그림이 남지 않게).
 	function changeKind(kind: CustomProductInput['kind']) {
 		input.kind = kind;
 		input.glyph = KIND_PRESETS[kind].glyphs[0].id;
@@ -76,6 +83,7 @@
 		nameError = '';
 		const form = event.currentTarget;
 		// 이름 오류 해제와 숫자 칸의 오류 표시를 화면에 반영한 뒤 오류 칸을 찾습니다.
+		// 오류 표시가 화면에 반영된 뒤 aria-invalid 칸을 찾아, 있으면 저장하지 않고 그 칸으로 초점을 옮깁니다.
 		await tick();
 		const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
 		if (invalid) {
@@ -85,6 +93,7 @@
 			return;
 		}
 		try {
+			// 입력값을 검증된 카탈로그 항목으로 만들어 저장하고, 부모에 알린 뒤 창을 닫습니다.
 			const entry = createCustomEntry(input);
 			await saveCustomProduct(entry);
 			onsaved(entry, !editing && place);
@@ -98,6 +107,7 @@
 		}
 	}
 
+	// 수정 중인 제품을 삭제합니다.
 	async function remove() {
 		if (!editing || busy) return;
 		busy = true;
@@ -113,6 +123,7 @@
 </script>
 
 <Dialog bind:open {title}>
+	<!-- novalidate: 브라우저 기본 검증 대신 직접 오류 문구를 연결합니다(aria-invalid, aria-describedby). -->
 	<form id="custom-product-form" class="form" onsubmit={submit} novalidate>
 		<p class="note">
 			등록한 제품은 이 브라우저의 모든 배치도에서 쓸 수 있고, 배치도를 내보내거나 공유할 때 함께
@@ -154,6 +165,7 @@
 					if (oneOf(CUSTOM_KINDS, kind)) changeKind(kind);
 				}}
 			>
+				<!-- 종류 목록과 그 종류에 맞는 그림 목록 -->
 				{#each CUSTOM_KINDS as kind (kind)}
 					<option value={kind}>{KIND_PRESETS[kind].label}</option>
 				{/each}

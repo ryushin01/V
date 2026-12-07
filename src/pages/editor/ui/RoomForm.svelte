@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 아무 물건도 선택하지 않았을 때 오른쪽에 보이는 "방" 설정입니다. 방 크기, 모서리 잘라내기(ㄱ자·ㄴ자·T자), 문·창문을 다룹니다.
 	import { Button, Icon, NumberField, Select } from '#shared/ui';
 	import {
 		CORNER_LABELS,
@@ -15,11 +16,13 @@
 
 	let { session }: { session: EditorSession } = $props();
 
+	// 문·창문 종류의 한국어 이름입니다.
 	const kindLabel = (opening: Opening) => (opening.kind === 'door' ? '문' : '창문');
 </script>
 
 <section class="panel" aria-labelledby="room-heading">
 	<h2 id="room-heading">방</h2>
+	<!-- 방 가로·세로: 값을 확정할 때 세션에 반영하고, 허용 범위(최소~최대)는 ROOM_LIMITS를 따릅니다. -->
 	<div class="grid">
 		<NumberField
 			label="가로"
@@ -39,11 +42,13 @@
 		/>
 	</div>
 
+	<!-- 모서리 잘라내기: 이미 잘라 낸 모서리마다 위치·크기를 고치는 묶음(fieldset)을 둡니다. -->
 	<h3>모서리 잘라내기</h3>
 	<p class="empty">ㄱ자, ㄴ자, T자처럼 모서리가 빠진 방을 만듭니다.</p>
 	{#if session.room.cutouts?.length}
 		<ul>
 			{#each session.room.cutouts as cutout (cutout.id)}
+				<!-- 다른 모서리와 겹치지 않고 통로가 남는 허용 범위(limits)와 접근성 이름(name)을 만듭니다. -->
 				{@const limits = cutoutLimits(session.room, cutout.corner)}
 				{@const name = `${CORNER_LABELS[cutout.corner]} 모서리`}
 				<li>
@@ -56,6 +61,7 @@
 								value={cutout.corner}
 								onchange={(event) => {
 									const corner = event.currentTarget.value;
+									// 선택 값이 정해진 모서리 이름일 때만 반영합니다(타입을 안전하게 좁힘).
 									if (oneOf(CORNERS, corner)) session.updateCutout(cutout.id, { corner });
 								}}
 							>
@@ -101,6 +107,7 @@
 		>
 	</div>
 
+	<!-- 문·창문: 벽·위치·폭을 고칩니다. 번호를 붙여(문 1, 창문 2) 스크린리더가 구분하게 합니다. -->
 	<h3>문과 창문</h3>
 	{#if session.room.openings.length === 0}
 		<p class="empty">아직 없습니다. 문을 추가하면 통로와 여닫는 공간을 점검합니다.</p>

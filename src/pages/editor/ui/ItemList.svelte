@@ -1,9 +1,11 @@
 <script lang="ts">
+	// 오른쪽 패널의 "놓은 물건" 목록입니다. 도면에서 고르기 어려운 물건도 목록으로 선택할 수 있습니다.
 	import type { EditorSession } from '../model/session.svelte';
 
 	let { session }: { session: EditorSession } = $props();
 </script>
 
+<!-- 제목(h2)과 연결된 영역으로 스크린리더가 "놓은 물건" 영역으로 읽습니다. -->
 <section class="panel" aria-labelledby="items-heading">
 	<h2 id="items-heading">놓은 물건 <span class="measure">{session.items.length}</span></h2>
 	{#if session.items.length === 0}
@@ -12,6 +14,7 @@
 		<ul>
 			{#each session.items as item (item.id)}
 				<li>
+					<!-- 선택된 물건은 aria-pressed로 알리고, 누르면 선택과 함께 도면의 그 물건으로 초점을 옮깁니다. -->
 					<button
 						type="button"
 						aria-pressed={session.selectedId === item.id}
@@ -68,6 +71,7 @@
 		background: var(--paper-2);
 	}
 
+	/* 선택된 항목은 색만이 아니라 왼쪽 막대로도 구분합니다. */
 	button[aria-pressed='true'] {
 		box-shadow: inset 2px 0 0 var(--accent-deep);
 		background: var(--paper-2);

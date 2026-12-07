@@ -17,6 +17,7 @@
 	/** CSS 애니메이션이 어떤 이유로든 끝나지 않을 때 덮개를 걷는 시간(ms). 재생 시간(2초)보다 넉넉하게 둡니다. */
 	const FAILSAFE_MS = 4000;
 
+	// playing: 덮개를 그리는 중인지. leaving: 건너뛰어 걷히는 중인지. ready: 건너뛰기 처리기가 붙었는지(E2E가 확인). root: 덮개 요소.
 	let playing = $state(true);
 	let leaving = $state(false);
 	let ready = $state(false);
@@ -24,6 +25,7 @@
 
 	onMount(() => {
 		const html = document.documentElement;
+		// 첫 페인트 전 스크립트가 재생하라고 표시하지 않았다면 덮개를 바로 없앱니다.
 		if (html.dataset.intro !== 'play' || !root) {
 			playing = false;
 			return;
@@ -31,12 +33,14 @@
 
 		let done = false;
 		const timers: number[] = [];
+		// 한 번만 실행되는 마무리: 표시를 지우고 덮개를 제거합니다.
 		const finish = () => {
 			if (done) return;
 			done = true;
 			delete html.dataset.intro;
 			playing = false;
 		};
+		// 키·클릭으로 건너뛰면 덮개를 잠깐 흐리게 만든 뒤 마무리합니다.
 		const skip = () => {
 			if (done || leaving) return;
 			leaving = true;
@@ -75,6 +79,8 @@
 {/if}
 
 <style>
+	/* 아래 CSS는 삼각형이 커지며 카드가 갈라지는 연출입니다. 변수 --intro-a 하나로 삼각형·홈·로고 크기를 함께 움직입니다. */
+
 	/* 역정삼각형 한 변의 절반(a). 높이는 √3·a이고, 이 값 하나만 움직여 삼각형·홈·로고를 함께 키웁니다. */
 	@property --intro-a {
 		syntax: '<length>';
