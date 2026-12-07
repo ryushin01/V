@@ -1,4 +1,6 @@
 <script lang="ts">
+	// 첫 화면입니다. 소개(히어로)·과정(BuildStage)·점검·내 배치도 목록을 한 페이지로 보여 주고, 새 배치도 만들기·예시로 시작하기·
+	// 파일/백업 가져오기·전체 백업 내보내기·복제·삭제를 맡습니다. 모든 데이터는 이 브라우저(IndexedDB)에만 있습니다.
 	import { onMount } from 'svelte';
 	import { on } from 'svelte/events';
 	import { goto } from '$app/navigation';
@@ -35,11 +37,13 @@
 	import PageScale from './PageScale.svelte';
 	import SiteNav from './SiteNav.svelte';
 
+	// 히어로에 보여 줄 예시 배치도와 스크롤 추적기.
 	const heroPlan = createSamplePlan();
 	const tracker = new ScrollTracker();
 
 	onMount(() => tracker.start());
 
+	// 히어로 도면 영역의 크기(px)와, 포인터가 가리키는 방 좌표(cm)입니다(방 밖이면 null).
 	let areaWidth = $state(0);
 	let areaHeight = $state(0);
 	let measure = $state<{ px: number; py: number; x: number; y: number } | null>(null);
@@ -48,6 +52,7 @@
 	function trackMeasure(event: PointerEvent & { currentTarget: HTMLElement }) {
 		const rect = event.currentTarget.getBoundingClientRect();
 		const { width, depth } = heroPlan.room;
+		// 도면은 여백 8cm씩을 더한 크기로 영역 안에 맞춰 그려지므로, 같은 계산으로 화면 좌표를 방 좌표로 되돌립니다.
 		const scale = Math.min(areaWidth / (width + 16), areaHeight / (depth + 16));
 		const px = event.clientX - rect.left;
 		const py = event.clientY - rect.top;
@@ -56,17 +61,20 @@
 		measure = x >= 0 && y >= 0 && x <= width && y <= depth ? { px, py, x, y } : null;
 	}
 
+	// plans: 저장된 배치도 목록. status: 불러오기 상태. importError·actionError·notice: 결과 안내 문구.
 	let plans = $state.raw<PlanData[]>([]);
 	let status = $state<'loading' | 'ready' | 'failed'>('loading');
 	let importError = $state('');
 	let actionError = $state('');
 	/** 백업·복제처럼 이 화면에 머무는 동작의 결과 안내 */
 	let notice = $state('');
+	// 연속 클릭 방지용 잠금 표시들(가져오기·내보내기·복제·새로 만들기).
 	let importing = false;
 	let exporting = false;
 	/** 저장된 내 제품 수. 배치도가 없어도 내 제품이 있으면 전체 백업을 둡니다. */
 	let productCount = $state(0);
 	let copying = false;
+	// 삭제 확인 대화상자가 가리키는 배치도와 열림 여부.
 	let pendingDelete = $state.raw<PlanData | null>(null);
 	let deleteOpen = $state(false);
 	let fileInput = $state<HTMLInputElement>();
@@ -76,6 +84,7 @@
 	let refreshRun = 0;
 
 	async function refresh() {
+		// 이 요청의 번호를 기억해 두었다가, 더 늦게 시작한 요청이 있으면 결과를 버립니다.
 		const run = (refreshRun += 1);
 		try {
 			const list = await listPlans();
@@ -90,10 +99,12 @@
 		}
 	}
 
+	// 화면이 뜨면 목록을 읽습니다.
 	onMount(refresh);
 
 	/** 다른 탭에서 배치도를 저장·삭제하면 목록을 다시 읽습니다. 숨겨진 동안에는 다시 보일 때 한 번만 읽습니다. */
 	onMount(() => {
+		// stale: 숨겨진 동안 다른 탭의 변경이 있었는지. 300ms 뒤에 한 번만 다시 읽어 알림이 몰려도 부담이 적습니다.
 		let stale = false;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const stop = onPlanChange((change) => {
@@ -118,6 +129,7 @@
 		};
 	});
 
+	// 새 배치도를 저장하고 편집 화면으로 이동합니다. 실패하면 안내만 하고 다시 시도할 수 있게 잠금을 풉니다.
 	async function openNewPlan(make: () => PlanData) {
 		if (creating) return;
 		creating = true;
@@ -195,6 +207,7 @@
 					'브라우저 저장소를 읽지 못해 백업하지 않았습니다. 잠시 뒤 다시 시도해 주세요.';
 				return;
 			}
+			// 한도를 넘으면 여러 파일로 나뉩니다. 파일 이름에 날짜(예: 2026-12-08)와 번호를 붙입니다.
 			const files = splitBackup(all, products);
 			const date = new Intl.DateTimeFormat('sv-SE').format(new Date());
 			files.forEach((text, index) =>
