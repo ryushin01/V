@@ -1,24 +1,30 @@
 <script lang="ts">
+	// 평면도 이미지 설정입니다. 실제 집 도면 사진을 배치도 아래에 깔고, 크기(축척)·위치·불투명도를 맞춥니다.
 	import { Button, Dialog, Icon, LiveMessage, NumberField } from '#shared/ui';
 	import { loadImage, validateImageFile } from '../lib/load-image';
 	import type { EditorSession } from '../model/session.svelte';
 
 	let { session }: { session: EditorSession } = $props();
 
+	// fileInput: 숨겨 둔 파일 선택 입력란. error: 오류 문구. realLength: 축척 맞출 때 입력하는 실제 길이(cm).
 	let fileInput = $state<HTMLInputElement>();
 	let error = $state('');
 	let realLength = $state(100);
 
 	const image = $derived(session.underlay);
+	// 이미지의 실제 가로(cm) = 픽셀 수 × 1픽셀당 cm.
 	const width = $derived(image ? image.pixelWidth * image.cmPerPixel : 0);
+	// 축척 맞추기 중인지, 도면에서 몇 번째 점까지 찍었는지.
 	const calibrating = $derived(session.calibration !== null);
 	const pointCount = $derived(session.calibration?.points.length ?? 0);
 
 	async function handleFile(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
+		// 같은 파일을 다시 골라도 change 이벤트가 나도록 값을 비웁니다.
 		input.value = '';
 		if (!file) return;
+		// 형식·크기를 먼저 검사해 문제가 있으면 오류 문구를 보이고 멈춥니다.
 		const invalid = validateImageFile(file);
 		error = invalid ?? '';
 		if (invalid) return;
@@ -46,6 +52,7 @@
 
 <section class="panel" aria-labelledby="underlay-heading">
 	<h2 id="underlay-heading">평면도 이미지</h2>
+	<!-- 파일 선택 입력란은 숨기고 버튼으로 엽니다. jpeg·png·webp만 받습니다. -->
 	<input
 		bind:this={fileInput}
 		type="file"
@@ -54,6 +61,7 @@
 		onchange={handleFile}
 		data-testid="underlay-file"
 	/>
+	<!-- 오류와 진행 안내는 화면 전환 없이 바뀌므로 LiveMessage(role=status)로 스크린리더에 알립니다. -->
 	<LiveMessage message={error} size="0.875rem" />
 	<LiveMessage
 		role="status"
@@ -63,6 +71,7 @@
 			: ''}
 	/>
 
+	<!-- 이미지가 있을 때만 축척·불투명도·위치 입력란과 축척 맞추기 버튼을 보입니다. -->
 	{#if image}
 		<div class="grid">
 			<NumberField
