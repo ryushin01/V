@@ -43,7 +43,7 @@ pnpm dev   # http://localhost:5173
 | `pnpm build-storybook`              | Storybook 빌드                                                        |
 | `pnpm test:e2e`                     | E2E(화면 흐름·axe·오프라인·성능·Storybook), 먼저 두 빌드              |
 | `pnpm test:visual(:update)`         | 시각 회귀 비교(기준 이미지 다시 만들기), Playwright Docker 이미지     |
-| `pnpm size`                         | 전체 JS 125 kB, CSS 42 kB(gzip) 예산(`.size-limit.json`)              |
+| `pnpm size`                         | 전체 JS 127 kB, CSS 42 kB(gzip) 예산(`.size-limit.json`)              |
 | `pnpm lhci`                         | 성능 90·접근성 100·권장 95·SEO 90 등(`lighthouserc.json`)             |
 
 - `pnpm check` 묶음: `static`(`format:check`·`lint`·`lint:css`·`lint:fsd`·`typecheck`·`test:coverage`) → `build`(`build`·`build-storybook`) → `e2e`(`test:e2e`) → `perf`(`size`·`lhci`). CI(`.github/workflows/ci.yml`, PR·main 푸시, 문서만 바뀌면 건너뜀)는 같은 묶음을 잡으로 나눠 부르고(static·build 병렬, build 결과물을 e2e 2개·perf가 다시 씀), 커버리지 표를 잡 요약에 쓰며 실패할 때만 리포트·차이 이미지를 7일 보관합니다.

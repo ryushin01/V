@@ -12,15 +12,11 @@
 	import '../app/styles/fonts/nanum-gothic-coding.css';
 	import '../app/styles/global.css';
 	import { onMount } from 'svelte';
-	import { onNavigate } from '$app/navigation';
 	import { asset } from '$app/paths';
 	import { attachRestFonts } from '../app/lib/attachRestFonts';
-	import { crossfadeNavigation } from '../app/lib/viewTransition';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-
-	onNavigate(crossfadeNavigation);
 
 	onMount(() => {
 		// 한글 글꼴마다 나머지 글자 조각 목록(pnpm fonts가 만든 <글꼴>-rest.css)을 붙입니다.
