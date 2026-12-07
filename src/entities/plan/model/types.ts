@@ -1,5 +1,5 @@
-// // 배치도 데이터의 모양(타입)을 모아 둔 파일입니다. 저장·공유·카탈로그가 모두 이 모양을 씁니다.
-// // 길이는 cm, 각도는 도(°), 방향은 north=위, south=아래, west=왼쪽, east=오른쪽입니다.
+// 배치도 데이터의 모양(타입)을 모아 둔 파일입니다. 저장·공유·카탈로그가 모두 이 모양을 씁니다.
+// 길이는 cm, 각도는 도(°), 방향은 north=위, south=아래, west=왼쪽, east=오른쪽입니다.
 export type Wall = 'north' | 'east' | 'south' | 'west';
 
 export interface Opening {
@@ -188,7 +188,7 @@ export type WattsBasis =
 /** 점검 결과의 심각도: 오류 / 주의 / 문제 없음 */
 export type FindingSeverity = 'error' | 'warning' | 'ok';
 
-// // 점검 결과의 종류를 구분하는 이름표입니다.
+// 점검 결과의 종류를 구분하는 이름표입니다.
 type FindingCode =
 	| 'out-of-room'
 	| 'overlap'
