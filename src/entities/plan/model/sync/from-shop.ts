@@ -1,6 +1,11 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 쇼핑몰(My-First-Gear) 제품을 V 카탈로그 항목으로 바꿉니다. 쇼핑몰 상품에는 크기·전력이 없는 것이 많아
+// 카테고리별 기본 모양(BASES)을 바탕으로 추정하고, 추정한 값은 '추정'으로 표시합니다. 크기는 cm, 전력은 W입니다.
+// ─────────────────────────────────────────────────────────────────────────────
 import type { CatalogCategory, CatalogEntry, ItemKind, ItemLayer, WattsBasis } from '../types';
 import type { ShopFeed, ShopFeedItem } from './feeds';
 
+// 카테고리 하나의 기본 모양: 분류·종류·층·케이블·크기·전력.
 interface ShopBase {
 	category: CatalogCategory;
 	kind: ItemKind;
@@ -20,6 +25,7 @@ interface ShopBase {
  * 카테고리를 더하면 scripts/sync-shop-feed.mjs의 PLACEABLE에도 더합니다(스냅샷에 남길 카테고리).
  */
 export const BASES: Readonly<Record<string, ShopBase>> = {
+	// 아래 항목은 쇼핑몰 카테고리 이름(monitor, keyboard …)별 기본 모양입니다. wattsBasis 'estimate'는 전력을 추정했다는 표시입니다.
 	monitor: {
 		category: 'display',
 		kind: 'monitor',
@@ -282,6 +288,7 @@ const BRAND_WORDS: Readonly<Record<string, readonly string[]>> = {
 	Nord: ['노드']
 };
 
+// 소수 첫째 자리까지 반올림합니다.
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /**
@@ -292,7 +299,9 @@ function own<T>(table: Readonly<Record<string, T>>, key: string | undefined): T 
 	return key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
 }
 
+// 상품 이름 앞의 제조사 이름(영문·한글)을 떼고 모델 이름만 돌려줍니다.
 function modelName(item: ShopFeedItem): string {
+	// 브랜드 영문명과 한글 표기를 차례로 "이름 " 앞에서 찾습니다.
 	for (const word of [item.brand, ...(own(BRAND_WORDS, item.brand) ?? [])]) {
 		if (item.name.startsWith(`${word} `)) return item.name.slice(word.length + 1);
 	}
@@ -301,10 +310,13 @@ function modelName(item: ShopFeedItem): string {
 
 /** 카테고리 기본 모양에 상품 이름과 쇼핑몰 값을 맞춥니다. */
 function shape(item: ShopFeedItem): ShopBase | undefined {
+	// 카테고리에 맞는 기본 모양을 찾습니다. 없으면 배치도에 놓지 않는 카테고리라 가져오지 않습니다.
 	const base = own(BASES, item.category);
 	if (!base) return undefined;
 	const name = item.name;
+	// 카테고리마다 상품 이름·쇼핑몰 값으로 기본 모양을 다듬습니다.
 	switch (item.category) {
+		// 모니터: 대각선(인치)과 화면 비율로 가로 길이를 계산하고, 크기에 따라 전력을 45/70/120W로 정합니다.
 		case 'monitor': {
 			const inch = item.diagonalInch;
 			if (!inch) return base;
@@ -313,6 +325,7 @@ function shape(item: ShopFeedItem): ShopBase | undefined {
 			);
 			return { ...base, width, depth: 25, watts: inch >= 40 ? 120 : inch >= 30 ? 70 : 45 };
 		}
+		// 키보드: 배열 이름(풀배열·75%·60% 등)으로 크기를 고릅니다.
 		case 'keyboard': {
 			const layout = item.layout ?? '';
 			if (/풀배열|풀사이즈|104|108|100%/.test(layout)) return { ...base, width: 44 };
@@ -320,10 +333,12 @@ function shape(item: ShopFeedItem): ShopBase | undefined {
 			if (/60%|65%|HHKB|해피해킹/.test(layout)) return { ...base, width: 30, depth: 11 };
 			return base;
 		}
+		// 책상: 모션·스탠딩 책상은 전동이라 전력과 케이블이 있습니다.
 		case 'desk':
 			return /모션|스탠딩|전동|DL6/.test(name)
 				? { ...base, cable: 180, watts: 200, wattsBasis: 'estimate' }
 				: base;
+		// 조명: 스크린바는 모니터에 붙이는 조명으로, 플로어 조명은 바닥 물건으로 바꿉니다.
 		case 'lighting':
 			if (/스크린바|ScreenBar|라이트 바|Light Bar/i.test(name))
 				return {
@@ -340,6 +355,7 @@ function shape(item: ShopFeedItem): ShopBase | undefined {
 			if (/플로어|Floor|장스탠드/i.test(name))
 				return { ...base, layer: 'floor', width: 30, depth: 30, watts: 30 };
 			return base;
+		// 게임기: 스팀덱은 휴대 기기로 취급합니다.
 		case 'console':
 			return /스팀덱|Steam Deck/i.test(name)
 				? {
@@ -353,6 +369,7 @@ function shape(item: ShopFeedItem): ShopBase | undefined {
 						watts: 0
 					}
 				: base;
+		// 나머지는 기본 모양 그대로.
 		default:
 			return base;
 	}
@@ -364,6 +381,7 @@ function shopByModelId(feed: ShopFeed): Map<string, ShopFeedItem> {
 	for (const item of feed.items) {
 		// 판매를 마친 상품은 판매가·링크를 달지 않습니다.
 		if (item.discontinued) continue;
+		// slug와 별칭 모두 같은 상품을 가리키도록 등록합니다.
 		map.set(item.id, item);
 		for (const alias of item.aliases ?? []) map.set(alias, item);
 	}
@@ -372,6 +390,7 @@ function shopByModelId(feed: ShopFeed): Map<string, ShopFeedItem> {
 
 /** V 모델 가운데 쇼핑몰에서도 파는 것에 쇼핑몰 slug와 판매가를 답니다. */
 export function withShop(models: readonly CatalogEntry[], feed: ShopFeed): CatalogEntry[] {
+	// 이름이 같은 제품을 바로 찾도록 V 모델 id로 된 표를 만듭니다.
 	const byModel = shopByModelId(feed);
 	return models.map((entry) => {
 		const item = byModel.get(entry.id);
@@ -384,15 +403,20 @@ export function withShop(models: readonly CatalogEntry[], feed: ShopFeed): Catal
  * slug나 별칭이 V 모델 id와 같으면 같은 제품으로 보고 건너뜁니다.
  */
 export function shopEntries(feed: ShopFeed, models: readonly CatalogEntry[]): CatalogEntry[] {
+	// known: 이미 카탈로그에 있는 id 모음. 같은 제품을 두 번 들이지 않으려고 씁니다.
 	const known = new Set(models.map((entry) => entry.id));
 	const entries: CatalogEntry[] = [];
 	for (const item of feed.items) {
+		// 이미 있는 제품(slug나 별칭이 같음)은 건너뜁니다.
 		if (known.has(item.id) || item.aliases?.some((alias) => known.has(alias))) continue;
+		// 기본 모양을 얻지 못하면(놓을 수 없는 카테고리) 건너뜁니다.
 		const base = shape(item);
 		if (!base) continue;
+		// 기본 모양에서 크기·전력 근거를 떼어 내고, 쇼핑몰이 알려 준 치수가 있으면 그것을 씁니다.
 		const { width: baseWidth, depth: baseDepth, wattsBasis, ...rest } = base;
 		const width = item.widthCm ?? baseWidth;
 		const depth = item.depthCm ?? baseDepth;
+		// 가로·세로를 모두 쇼핑몰이 알려 줬을 때만 실측으로 보고, 아니면 추정 표시(dimsBasis)를 답니다.
 		const measured = item.widthCm !== undefined && item.depthCm !== undefined;
 		entries.push({
 			...rest,
@@ -404,6 +428,7 @@ export function shopEntries(feed: ShopFeed, models: readonly CatalogEntry[]): Ca
 			...(wattsBasis ? { wattsBasis } : {}),
 			...(item.diagonalInch ? { diagonalInch: item.diagonalInch } : {}),
 			...(measured ? {} : { dimsBasis: 'estimate' as const }),
+			// 검색어에 "쇼핑몰"이 걸리도록 별칭을 답니다.
 			keywords: ['쇼핑몰', 'My-First-Gear'],
 			shop: {
 				slug: item.id,
@@ -412,6 +437,7 @@ export function shopEntries(feed: ShopFeed, models: readonly CatalogEntry[]): Ca
 				...(item.discontinued ? { discontinued: true } : {})
 			}
 		});
+		// 같은 피드 안의 중복도 막습니다.
 		known.add(item.id);
 	}
 	return entries;

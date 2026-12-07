@@ -4,6 +4,7 @@
  * 모양을 바꾸면 version을 올리고 쇼핑몰 쪽(packages/catalog/src/sync)도 함께 바꿉니다.
  */
 
+// 쇼핑몰(My-First-Gear)의 운영 주소입니다.
 export const SHOP_URL = 'https://my-first-gear-ryushin01.ryushin01.workers.dev';
 
 /** 쇼핑몰 상품 화면 주소입니다. 피드의 주소를 그대로 쓰지 않고 slug로 만듭니다. */
@@ -37,6 +38,7 @@ export interface ShopFeedItem {
 	discontinued?: boolean;
 }
 
+// 쇼핑몰 피드 전체: 형식 번호, 출처, 상품 목록.
 export interface ShopFeed {
 	version: 1;
 	source: 'my-first-gear';
@@ -61,6 +63,7 @@ export interface PlannerFeedItem {
 	dimsBasis?: 'estimate';
 }
 
+// V가 내보내는 피드 전체(쇼핑몰이 읽어 감).
 export interface PlannerFeed {
 	version: 1;
 	source: 'v';
