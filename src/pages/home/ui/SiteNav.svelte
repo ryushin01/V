@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 첫 화면 위쪽에 고정된 메뉴입니다. 로고, 스크롤 진행 표시(현재 구간), 구간 링크, X-ray·테마 전환을 둡니다.
 	import { BrandMark } from '#shared/ui';
 	import { resolve } from '$app/paths';
 	import { ThemeToggle } from '#features/toggle-theme';
@@ -7,6 +8,7 @@
 
 	let { tracker }: { tracker: ScrollTracker } = $props();
 
+	// 메뉴 링크: [구간 id, 글자]. 같은 페이지 안의 구간으로 이동합니다.
 	const LINKS = [
 		['build', '과정'],
 		['checks', '점검'],
@@ -18,10 +20,12 @@
 	<div class="pill brand">
 		<a class="mark" href={resolve('/')} aria-label="V 처음으로"><BrandMark /></a>
 	</div>
+	<!-- 진행 표시는 장식이라 스크린리더에서는 숨깁니다(aria-hidden). 진행률은 막대 길이(scaleX)로 보여 줍니다. -->
 	<div class="readout" aria-hidden="true">
 		<span class="progress"><span style:transform={`scaleX(${tracker.progress})`}></span></span>
 		<span class="measure">{tracker.section}</span>
 	</div>
+	<!-- 주 메뉴: 구간 링크는 해시(#id) 링크라 앱 경로 변환(resolve) 없이 씁니다. -->
 	<nav class="pill" aria-label="주 메뉴">
 		{#each LINKS as [id, label] (id)}
 			<a class="item" href={`#${id}`}>{label}</a>
@@ -124,6 +128,7 @@
 		color: var(--ink);
 	}
 
+	/* 폭이 줄면 진행 표시를 숨기고, 더 좁으면(767px 이하) 구간 링크도 숨겨 로고와 전환 버튼만 남깁니다. */
 	@media (width <= 1023px) {
 		.readout {
 			display: none;
