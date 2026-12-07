@@ -1,4 +1,6 @@
 <script lang="ts">
+	// 편집 화면 가운데의 도면(SVG)입니다. 방·물건·전원 선·X-ray를 그리고, 확대·이동, 물건 끌기·회전, 터치 확대(핀치),
+	// 거리 재기, 축척 맞추기 점 찍기, 키보드 조작을 처리합니다. 화면 좌표(sx, sy)와 방 좌표(cm)를 view가 서로 바꿔 줍니다.
 	import { tick, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { corners, distance, pointInConvex, type Point } from '#shared/lib/geometry';
@@ -11,24 +13,29 @@
 
 	let { session }: { session: EditorSession } = $props();
 
+	// 확대·이동 상태를 가진 객체입니다.
 	const view = $derived(session.viewport);
 
 	type Pinch = { type: 'pinch'; distance: number; x: number; y: number };
+	// 지금 진행 중인 포인터 동작: 물건 옮기기 / 회전 / 화면 이동 / 두 손가락 확대.
 	type Gesture =
 		| { type: 'move'; id: string; dx: number; dy: number }
 		| { type: 'rotate'; id: string }
 		| { type: 'pan'; x: number; y: number }
 		| Pinch;
 
+	// svg: 도면 요소. pointer: 마우스 위치(화면·방 좌표). showCables: 전원 선 표시 여부. gesture: 진행 중인 동작.
 	let svg = $state<SVGSVGElement>();
 	let pointer = $state<{ x: number; y: number; sx: number; sy: number } | null>(null);
 	let showCables = $state(true);
 	let gesture: Gesture | null = null;
 	// 화면에 닿은 손가락의 위치입니다. 화면에서 읽지 않으므로 바뀌어도 다시 그리는 곳은 없습니다.
 	const touches = new SvelteMap<number, { x: number; y: number }>();
+	// 처음 한 번만 방이 화면에 꼭 맞게 확대 비율을 맞췄는지.
 	let fitted = false;
 
 	$effect(() => {
+		// 화면 크기를 알게 되면 방 전체가 보이도록 한 번만 맞춥니다.
 		if (!fitted && view.width > 0 && view.height > 0) {
 			fitted = true;
 			view.fit(session.room.width, session.room.depth);
@@ -36,6 +43,7 @@
 	});
 
 	$effect(() => {
+		// 세션이 요청하면 그 물건(또는 물건 목록 제목)으로 키보드 초점을 옮깁니다. 그림이 갱신된 뒤에 옮기려고 tick을 기다립니다.
 		const request = session.focusRequest;
 		if (!request) return;
 		tick().then(() => {
@@ -46,9 +54,11 @@
 		});
 	});
 
+	// 층 순서(바닥 → 위 물건)로 정렬해 위에 놓이는 물건이 나중에 그려지게 합니다.
 	const orderedItems = $derived(
 		[...session.items].sort((a, b) => LAYER_ORDER[a.entry.layer] - LAYER_ORDER[b.entry.layer])
 	);
+	// 점검에서 주의·오류로 지목된 물건 id 모음(도면에서 색으로 표시).
 	const flagged = $derived(
 		new Set(
 			session.analysis.findings
@@ -71,6 +81,7 @@
 		)
 	);
 	const itemById = $derived(new Map(session.items.map((item) => [item.id, item])));
+	// 전원 연결마다 양 끝 물건을 찾아 선으로 그릴 짝을 만듭니다.
 	const cables = $derived(
 		session.analysis.connections.flatMap((connection) => {
 			const from = itemById.get(connection.fromId);
@@ -79,6 +90,7 @@
 		})
 	);
 	const selectedBounds = $derived(session.selected?.bounds ?? null);
+	// 선택한 물건에서 사방 벽까지의 거리(cm)입니다. 도면에 치수선으로 보여 줍니다.
 	const dimensions = $derived(
 		selectedBounds
 			? {
@@ -92,6 +104,7 @@
 			: null
 	);
 
+	// 포인터의 화면 좌표(도면 요소 기준)와 방 좌표(cm)를 구하는 도우미.
 	function local(event: PointerEvent | WheelEvent) {
 		const rect = svg?.getBoundingClientRect();
 		return { sx: event.clientX - (rect?.left ?? 0), sy: event.clientY - (rect?.top ?? 0) };
@@ -106,6 +119,7 @@
 		svg?.setPointerCapture?.(event.pointerId);
 	}
 
+	// 두 손가락 사이 거리와 가운데 점을 구합니다(핀치 확대 계산용).
 	function pinchState(): Pinch {
 		const [a, b] = [...touches.values()];
 		return {
@@ -116,6 +130,7 @@
 		};
 	}
 
+	// 물건을 옮기거나 돌리는 동작인지.
 	const isItemGesture = (value: Gesture | null) =>
 		value !== null && (value.type === 'move' || value.type === 'rotate');
 
@@ -123,13 +138,16 @@
 	 * 거리 재기: 두 점을 차례로 누르면 그 사이를 잽니다. 저장하지 않는 화면 도구입니다. 키보드로는 도면에
 	 * 초점을 두고 방향키로 십자선을 옮겨 Enter로 점을 찍습니다.
 	 */
+	// 거리 재기 상태: 켜짐 여부, 찍은 점들, 키보드 십자선 위치.
 	let measuring = $state(false);
 	let measurePoints = $state.raw<Point[]>([]);
 	/** 키보드로 옮기는 십자선(cm). 처음에는 방 가운데입니다. */
 	let measureCursor = $state.raw<Point | null>(null);
+	// 거리 재기 점은 5cm 격자에 맞춥니다(Shift를 누르면 맞추지 않음).
 	const MEASURE_SNAP_CM = 5;
 	/** 방향키 한 번에 옮기는 거리(cm). Shift를 누르면 1cm입니다. */
 	const MEASURE_KEY_STEP_CM = 10;
+	// 두 점을 다 찍으면 그 사이 거리(cm)를 반올림해 보여 줍니다.
 	const measured = $derived(
 		measurePoints.length === 2 ? Math.round(distance(measurePoints[0], measurePoints[1])) : null
 	);
@@ -167,6 +185,7 @@
 		}
 	}
 
+	// 점을 찍습니다. 한 점이 있으면 두 번째로, 두 점이 다 있으면 새로 시작합니다.
 	function placeMeasurePoint(point: Point) {
 		measurePoints = measurePoints.length === 1 ? [measurePoints[0], point] : [point];
 		session.announcement =
@@ -186,6 +205,7 @@
 		placeMeasurePoint(point);
 	}
 
+	// 방향키별 십자선 이동 방향.
 	const MEASURE_KEYS: Record<string, [number, number]> = {
 		ArrowLeft: [-1, 0],
 		ArrowRight: [1, 0],
@@ -235,6 +255,7 @@
 		}
 	});
 
+	// 포인터를 누르는 순간의 공통 처리: 거리 재기·축척 맞추기 중이면 점만 찍고, 터치면 손가락 위치를 기록해 두 손가락이면 핀치로 전환합니다.
 	function trackTouch(event: PointerEvent) {
 		if (measuring && event.button === 0) {
 			// 거리를 재는 동안에는 물건을 잡거나 화면을 옮기지 않습니다. 누른 물건에 초점이 가서 선택되지
@@ -262,6 +283,7 @@
 		}
 	}
 
+	// 물건을 눌러 옮기기 시작: 선택하고 시작 상태를 기억합니다(dx, dy는 누른 지점과 물건 중심의 차이).
 	function startMove(event: PointerEvent, item: PlacedItem) {
 		if (event.button !== 0 || touches.size > 1) return;
 		event.stopPropagation();
@@ -272,6 +294,7 @@
 		capture(event);
 	}
 
+	// 회전 손잡이를 눌러 회전을 시작합니다.
 	function startRotate(event: PointerEvent, item: PlacedItem) {
 		if (event.button !== 0 || touches.size > 1) return;
 		event.stopPropagation();
@@ -280,6 +303,7 @@
 		capture(event);
 	}
 
+	// 빈 곳을 눌러 도면을 끌어 옮기기 시작합니다(선택은 해제).
 	function startPan(event: PointerEvent) {
 		if (event.button !== 0 || touches.size > 1) return;
 		session.select(null);
@@ -288,6 +312,7 @@
 		capture(event);
 	}
 
+	// 포인터가 움직일 때: 진행 중인 동작에 따라 핀치 확대·물건 옮기기·회전·화면 이동을 합니다.
 	function handleMove(event: PointerEvent) {
 		const { sx, sy } = local(event);
 		const point = view.toWorld(sx, sy);
@@ -307,6 +332,7 @@
 		} else if (gesture.type === 'rotate') {
 			const item = itemById.get(gesture.id);
 			if (!item) return;
+			// 물건 중심에서 포인터를 향한 각도(+90°: 손잡이가 위쪽에 있으므로).
 			const angle = (Math.atan2(point.y - item.y, point.x - item.x) * 180) / Math.PI + 90;
 			session.rotateDrag(gesture.id, angle, !event.shiftKey);
 		} else {
@@ -315,6 +341,7 @@
 		}
 	}
 
+	// 포인터를 뗄 때: 물건 동작이 끝나면 한 번의 조작으로 기록하고 결과를 스크린리더에 안내합니다.
 	function handleUp(event: PointerEvent) {
 		touches.delete(event.pointerId);
 		if (gesture && gesture.type !== 'pan' && gesture.type !== 'pinch') {
