@@ -1,7 +1,7 @@
-import { parseCustomEntry } from './custom';
+import { parseCustomEntries } from './custom';
 import { CUSTOM_PRODUCT_LIMIT } from './custom-file';
-import { finite, isRecord } from './guards';
-import { parsePlanData, type ParseResult } from './serialize';
+import { finite, isRecord, parseJson } from './guards';
+import { NOT_JSON, parsePlanData } from './serialize';
 import type { CatalogEntry, PlanData } from './types';
 
 /** 이 브라우저의 모든 배치도와 내 제품을 한 파일로 옮기는 형식입니다. */
@@ -43,7 +43,10 @@ export function splitBackup(
 	// 여유: 머리글(형식·버전·시각)과 배열의 쉼표
 	const overhead = utf8Bytes(stringifyBackup([], [])) + 64;
 	const files: { plans: PlanData[]; bytes: number }[] = [];
-	let current = { plans: [] as PlanData[], bytes: overhead + utf8Bytes(JSON.stringify(products)) };
+	let current: { plans: PlanData[]; bytes: number } = {
+		plans: [],
+		bytes: overhead + utf8Bytes(JSON.stringify(products))
+	};
 	for (const plan of plans) {
 		const size = utf8Bytes(JSON.stringify(plan)) + 1;
 		if (
@@ -84,14 +87,11 @@ export type ImportResult =
  * 마지막으로 고친 순서를 지키도록 저장 시각은 그대로 둡니다.
  */
 export function parseImportFile(text: string): ImportResult {
-	let raw: unknown;
-	try {
-		raw = JSON.parse(text);
-	} catch {
-		return { ok: false, error: 'JSON 형식이 아닙니다. V에서 내보낸 파일을 골라 주세요.' };
-	}
+	const json = parseJson(text);
+	if (!json.ok) return { ok: false, error: NOT_JSON };
+	const raw = json.value;
 	if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) {
-		const result: ParseResult = parsePlanData(raw);
+		const result = parsePlanData(raw);
 		return result.ok ? { ok: true, kind: 'plan', plan: result.plan } : result;
 	}
 	if (raw.version !== BACKUP_VERSION) {
@@ -117,14 +117,10 @@ export function parseImportFile(text: string): ImportResult {
 		plans.push({ ...result.plan, updatedAt: importedTime(isRecord(item) && item.updatedAt) });
 	}
 	// 같은 id가 여러 번 있으면 마지막 것을 씁니다.
-	const products = new Map<string, CatalogEntry>();
-	for (const item of raw.products) {
-		const entry = parseCustomEntry(item);
-		if (entry) products.set(entry.id, entry);
-		else skipped += 1;
-	}
-	if (plans.length === 0 && products.size === 0) {
+	const products = parseCustomEntries(raw.products);
+	skipped += products.skipped;
+	if (plans.length === 0 && products.entries.length === 0) {
 		return { ok: false, error: '백업 파일에 가져올 수 있는 배치도나 내 제품이 없습니다.' };
 	}
-	return { ok: true, kind: 'backup', plans, products: [...products.values()], skipped };
+	return { ok: true, kind: 'backup', plans, products: products.entries, skipped };
 }

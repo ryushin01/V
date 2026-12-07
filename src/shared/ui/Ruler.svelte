@@ -63,10 +63,10 @@
 	let last: number | null = null;
 	const coordinate = (event: PointerEvent) => (axis === 'x' ? event.clientX : event.clientY);
 
-	function handlePointerDown(event: PointerEvent) {
+	function handlePointerDown(event: PointerEvent & { currentTarget: Element }) {
 		if (!onpan) return;
 		last = coordinate(event);
-		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		event.currentTarget.setPointerCapture(event.pointerId);
 	}
 
 	function handlePointerMove(event: PointerEvent) {

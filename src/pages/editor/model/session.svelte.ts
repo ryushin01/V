@@ -6,6 +6,7 @@ import {
 	findFreeSpot,
 	getCatalogEntry,
 	halfExtents,
+	CORNERS,
 	cutoutLimits,
 	PLAN_LIMITS,
 	ROOM_LIMITS,
@@ -17,7 +18,6 @@ import {
 	type Opening,
 	type PlanData,
 	type RoomData,
-	type Corner,
 	type Cutout,
 	type Underlay,
 	type SpecKey
@@ -89,7 +89,7 @@ export class EditorSession {
 	/** 끌기 중인지. 끌기가 끝나면 미뤄 둔 다른 탭 동기화를 하도록 반응형으로 둡니다. */
 	#gesturing = $state(false);
 
-	readonly selected = $derived(this.items.find((item) => item.id === this.selectedId) ?? null);
+	readonly selected = $derived(this.#find(this.selectedId) ?? null);
 	readonly analysis = $derived(analyzePlan(this.room, this.items));
 	readonly canAddItem = $derived(this.items.length < PLAN_LIMITS.items);
 	readonly canAddOpening = $derived(this.room.openings.length < PLAN_LIMITS.openings);
@@ -102,6 +102,11 @@ export class EditorSession {
 		this.room = plan.room;
 		this.items = plan.items.map((item) => new PlacedItem(item));
 		this.underlay = plan.underlay ?? null;
+	}
+
+	/** id로 물건을 찾습니다. 여러 동작(옮기기, 회전, 규격 바꾸기 …)이 같은 찾기를 씁니다. */
+	#find(id: string | null): PlacedItem | undefined {
+		return id === null ? undefined : this.items.find((item) => item.id === id);
 	}
 
 	/** 입력란에 보이는 이름입니다. 입력하는 동안에는 비어 있을 수 있습니다. */
@@ -154,14 +159,13 @@ export class EditorSession {
 
 	/** 배치도에 놓인 직접 등록 제품의 정의를 함께 담습니다. */
 	#customEntries(): { customEntries?: CatalogEntry[] } {
-		// 저장할 값을 모으는 임시 Map이라 반응형일 필요가 없습니다.
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const used = new Map<string, CatalogEntry>();
+		const used: Record<string, CatalogEntry> = {};
 		for (const item of this.items) {
 			const entry = getCatalogEntry(item.catalogId);
-			if (entry.custom) used.set(entry.id, $state.snapshot(entry) as CatalogEntry);
+			if (entry.custom) used[entry.id] = $state.snapshot(entry);
 		}
-		return used.size > 0 ? { customEntries: [...used.values()] } : {};
+		const customEntries = Object.values(used);
+		return customEntries.length > 0 ? { customEntries } : {};
 	}
 
 	#capture(): Snapshot {
@@ -268,7 +272,7 @@ export class EditorSession {
 	}
 
 	duplicateItem(id: string) {
-		const source = this.items.find((item) => item.id === id);
+		const source = this.#find(id);
 		if (!source || !this.canAddItem) return;
 		const copy = new PlacedItem({ ...source.toData(), id: createId() });
 		this.#place(copy, source.x + 20, source.y + 20);
@@ -326,7 +330,7 @@ export class EditorSession {
 
 	/** 포인터로 옮길 때 씁니다. 5cm 격자와 벽에 맞춥니다. */
 	dragItem(id: string, x: number, y: number, snap: boolean) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		if (!snap) {
 			this.#place(item, x, y);
@@ -343,13 +347,13 @@ export class EditorSession {
 	}
 
 	rotateDrag(id: string, angle: number, snap: boolean) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item || item.entry.layer === 'wall') return;
 		item.rotation = normalizeAngle(snap ? Math.round(angle / 15) * 15 : Math.round(angle));
 	}
 
 	nudge(id: string, direction: Direction, step: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		const before = this.#problemCount();
 		const [dx, dy] = DIRECTION_VECTOR[direction];
@@ -369,7 +373,7 @@ export class EditorSession {
 	}
 
 	rotate(id: string, delta: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item || item.entry.layer === 'wall') return;
 		const before = this.#problemCount();
 		this.#transact(() => {
@@ -379,7 +383,7 @@ export class EditorSession {
 	}
 
 	setPosition(id: string, axis: 'x' | 'y', value: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		this.#transact(() =>
 			this.#place(item, axis === 'x' ? value : item.x, axis === 'y' ? value : item.y)
@@ -387,7 +391,7 @@ export class EditorSession {
 	}
 
 	setRotation(id: string, value: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item || item.entry.layer === 'wall') return;
 		this.#transact(() => {
 			item.rotation = normalizeAngle(value);
@@ -395,7 +399,7 @@ export class EditorSession {
 	}
 
 	setSpec(id: string, key: SpecKey, value: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		const { min, max } = SPEC_LIMITS[key];
 		this.#transact(() => {
@@ -406,7 +410,7 @@ export class EditorSession {
 	}
 
 	resetSpecs(id: string) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		this.#transact(() => {
 			item.specs = {};
@@ -416,7 +420,7 @@ export class EditorSession {
 	}
 
 	setPrice(id: string, value: number) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		this.#transact(() => {
 			item.price = value;
@@ -424,7 +428,7 @@ export class EditorSession {
 	}
 
 	setLabel(id: string, value: string) {
-		const item = this.items.find((candidate) => candidate.id === id);
+		const item = this.#find(id);
 		if (!item) return;
 		this.#transact(() => {
 			item.label = value.slice(0, 40);
@@ -455,9 +459,7 @@ export class EditorSession {
 	}
 
 	readonly freeCorners = $derived(
-		(['ne', 'nw', 'se', 'sw'] as Corner[]).filter(
-			(corner) => !this.room.cutouts?.some((cutout) => cutout.corner === corner)
-		)
+		CORNERS.filter((corner) => !this.room.cutouts?.some((cutout) => cutout.corner === corner))
 	);
 
 	addCutout() {

@@ -2,19 +2,19 @@
 	import { Button, Icon, NumberField, Select } from '#shared/ui';
 	import {
 		CORNER_LABELS,
+		CORNERS,
 		cutoutLimits,
+		oneOf,
 		ROOM_LIMITS,
 		WALL_LABELS,
+		WALLS,
 		wallRange,
-		type Corner,
-		type Opening,
-		type Wall
+		type Opening
 	} from '#entities/plan';
 	import type { EditorSession } from '../model/session.svelte';
 
 	let { session }: { session: EditorSession } = $props();
 
-	const walls = Object.keys(WALL_LABELS) as Wall[];
 	const kindLabel = (opening: Opening) => (opening.kind === 'door' ? '문' : '창문');
 </script>
 
@@ -54,10 +54,10 @@
 								label="위치"
 								id={`corner-${cutout.id}`}
 								value={cutout.corner}
-								onchange={(event) =>
-									session.updateCutout(cutout.id, {
-										corner: event.currentTarget.value as Corner
-									})}
+								onchange={(event) => {
+									const corner = event.currentTarget.value;
+									if (oneOf(CORNERS, corner)) session.updateCutout(cutout.id, { corner });
+								}}
 							>
 								<option value={cutout.corner}>{CORNER_LABELS[cutout.corner]}</option>
 								{#each session.freeCorners as corner (corner)}
@@ -116,10 +116,12 @@
 							label="벽"
 							id={`wall-${opening.id}`}
 							value={opening.wall}
-							onchange={(event) =>
-								session.updateOpening(opening.id, { wall: event.currentTarget.value as Wall })}
+							onchange={(event) => {
+								const wall = event.currentTarget.value;
+								if (oneOf(WALLS, wall)) session.updateOpening(opening.id, { wall });
+							}}
 						>
-							{#each walls as wall (wall)}
+							{#each WALLS as wall (wall)}
 								<option value={wall}>{WALL_LABELS[wall]}</option>
 							{/each}
 						</Select>
@@ -130,7 +132,7 @@
 								value={opening.hinge}
 								onchange={(event) =>
 									session.updateOpening(opening.id, {
-										hinge: event.currentTarget.value as Opening['hinge']
+										hinge: event.currentTarget.value === 'end' ? 'end' : 'start'
 									})}
 							>
 								<option value="start">시작 쪽</option>

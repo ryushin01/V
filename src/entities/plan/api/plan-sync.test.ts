@@ -62,12 +62,15 @@ describe('배치도 변경 알림', () => {
 		const stop = onPlanChange(listener);
 		otherTab.postMessage({ type: 'saved', id: 'x' });
 		otherTab.postMessage('잘못된 메시지');
+		otherTab.postMessage({ type: 'saved', id: 'plan-0', updatedAt: '어제' });
+		otherTab.postMessage({ type: 'products' });
 		otherTab.postMessage({ type: 'deleted', id: 'plan-1' });
-		await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
-		expect(listener).toHaveBeenCalledWith({ type: 'deleted', id: 'plan-1' });
+		await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2));
+		expect(listener).toHaveBeenNthCalledWith(1, { type: 'products' });
+		expect(listener).toHaveBeenNthCalledWith(2, { type: 'deleted', id: 'plan-1' });
 		stop();
 		otherTab.postMessage({ type: 'deleted', id: 'plan-2' });
 		await new Promise((resolve) => setTimeout(resolve, 20));
-		expect(listener).toHaveBeenCalledTimes(1);
+		expect(listener).toHaveBeenCalledTimes(2);
 	});
 });

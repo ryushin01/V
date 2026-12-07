@@ -1,3 +1,5 @@
+import { on } from 'svelte/events';
+
 /** 페이지 스크롤 위치와 현재 구간을 한곳에서 읽습니다. */
 export class ScrollTracker {
 	y = $state(0);
@@ -34,15 +36,16 @@ export class ScrollTracker {
 	start(): () => void {
 		this.#sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
 		this.#update();
-		window.addEventListener('scroll', this.#schedule, { passive: true });
-		window.addEventListener('resize', this.#schedule);
+		const offs = [
+			on(window, 'scroll', this.#schedule, { passive: true }),
+			on(window, 'resize', this.#schedule)
+		];
 		const observer = new ResizeObserver(this.#schedule);
 		observer.observe(document.body);
 		return () => {
 			cancelAnimationFrame(this.#frame);
 			this.#frame = 0;
-			window.removeEventListener('scroll', this.#schedule);
-			window.removeEventListener('resize', this.#schedule);
+			for (const off of offs) off();
 			observer.disconnect();
 		};
 	}

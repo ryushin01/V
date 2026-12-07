@@ -1,6 +1,6 @@
 import { createId } from '#shared/lib/id';
 import { SPEC_LIMITS } from './catalog';
-import { finite, isRecord } from './guards';
+import { finite, isRecord, keysOf } from './guards';
 import type { CatalogCategory, CatalogEntry, ItemKind, ItemLayer } from './types';
 
 interface KindPreset {
@@ -335,7 +335,7 @@ export const KIND_PRESETS: Record<ItemKind, KindPreset> = {
 /** 화면 크기를 입력하지 않으면 입력란에 보이는 값과 같은 27인치로 저장합니다. */
 export const DEFAULT_SCREEN_INCH = 27;
 
-export const CUSTOM_KINDS = Object.keys(KIND_PRESETS) as ItemKind[];
+export const CUSTOM_KINDS: readonly ItemKind[] = keysOf(KIND_PRESETS);
 const CUSTOM_LIMITS = { name: 40, brand: 30 } as const;
 const ID_PATTERN = /^custom-[\w-]{1,64}$/;
 
@@ -397,36 +397,50 @@ export function parseCustomEntry(raw: unknown): CatalogEntry | null {
 	if (brand !== undefined && (typeof brand !== 'string' || brand.length > CUSTOM_LIMITS.brand)) {
 		return null;
 	}
-	// 'constructor' 같은 상속 속성 이름을 막기 위해 자기 속성만 인정합니다.
-	if (typeof kind !== 'string' || !Object.hasOwn(KIND_PRESETS, kind)) return null;
-	const numbers: [unknown, keyof typeof SPEC_LIMITS][] = [
-		[width, 'width'],
-		[depth, 'depth'],
-		[watts, 'watts'],
-		[cable, 'cable']
-	];
-	for (const [value, key] of numbers) {
-		if (
-			!finite(value) ||
-			value < Math.min(0, SPEC_LIMITS[key].min) ||
-			value > SPEC_LIMITS[key].max
-		) {
-			return null;
-		}
+	// 'constructor' 같은 상속 속성 이름을 막기 위해 자기 속성만 있는 종류 목록(CUSTOM_KINDS)과 비교합니다.
+	const itemKind = CUSTOM_KINDS.find((candidate) => candidate === kind);
+	if (!itemKind) return null;
+	const inRange = (value: unknown, key: keyof typeof SPEC_LIMITS): value is number =>
+		finite(value) && value >= Math.min(0, SPEC_LIMITS[key].min) && value <= SPEC_LIMITS[key].max;
+	if (
+		!inRange(width, 'width') ||
+		!inRange(depth, 'depth') ||
+		!inRange(watts, 'watts') ||
+		!inRange(cable, 'cable')
+	) {
+		return null;
 	}
 	return createCustomEntry({
 		id,
 		name,
 		brand: typeof brand === 'string' ? brand : '',
-		kind: kind as ItemKind,
-		width: width as number,
-		depth: depth as number,
-		watts: watts as number,
-		cable: cable as number,
+		kind: itemKind,
+		width,
+		depth,
+		watts,
+		cable,
 		diagonalInch: finite(diagonalInch) ? diagonalInch : undefined,
 		ports: finite(ports) ? ports : undefined,
 		glyph: typeof glyph === 'string' ? glyph : ''
 	});
+}
+
+/**
+ * 내 제품 목록(백업 파일, 내 제품 파일)을 항목마다 검사합니다. 잘못된 항목은 건너뛰고 수를 세며,
+ * 같은 id가 여러 번 있으면 마지막 것을 씁니다.
+ */
+export function parseCustomEntries(list: readonly unknown[]): {
+	entries: CatalogEntry[];
+	skipped: number;
+} {
+	const byId = new Map<string, CatalogEntry>();
+	let skipped = 0;
+	for (const item of list) {
+		const entry = parseCustomEntry(item);
+		if (entry) byId.set(entry.id, entry);
+		else skipped += 1;
+	}
+	return { entries: [...byId.values()], skipped };
 }
 
 /** 등록 항목을 입력값으로 되돌립니다. 수정 화면에서 씁니다. */

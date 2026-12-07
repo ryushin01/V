@@ -5,6 +5,12 @@ export const ROOM_LIMITS = { min: 150, max: 1500 } as const;
 /** 편집과 파일 불러오기에 함께 쓰는 개수 한도입니다. */
 export const PLAN_LIMITS = { items: 500, openings: 40 } as const;
 
+/** 벽 방향 목록입니다. 파일에서 온 값을 검사할 때(oneOf)와 선택 목록을 그릴 때 씁니다. */
+export const WALLS = ['north', 'east', 'south', 'west'] as const satisfies readonly Wall[];
+
+/** 모서리 목록입니다. 잘라 낼 수 있는 모서리를 찾을 때 이 순서로 고릅니다. */
+export const CORNERS = ['ne', 'nw', 'se', 'sw'] as const satisfies readonly Corner[];
+
 export const WALL_LABELS: Record<Wall, string> = {
 	north: '위쪽 벽',
 	east: '오른쪽 벽',

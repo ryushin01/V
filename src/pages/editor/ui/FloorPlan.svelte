@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { corners, distance, pointInConvex, type Point } from '#shared/lib/geometry';
 	import { Button, Icon, Ruler } from '#shared/ui';
 	import { LAYER_ORDER, RoomOutline, XrayOverlay } from '#entities/plan';
@@ -12,19 +13,19 @@
 
 	const view = $derived(session.viewport);
 
+	type Pinch = { type: 'pinch'; distance: number; x: number; y: number };
 	type Gesture =
 		| { type: 'move'; id: string; dx: number; dy: number }
 		| { type: 'rotate'; id: string }
 		| { type: 'pan'; x: number; y: number }
-		| { type: 'pinch'; distance: number; x: number; y: number };
+		| Pinch;
 
 	let svg = $state<SVGSVGElement>();
 	let pointer = $state<{ x: number; y: number; sx: number; sy: number } | null>(null);
 	let showCables = $state(true);
 	let gesture: Gesture | null = null;
-	// 화면에 그리지 않는 포인터 기록이라 반응형으로 만들지 않습니다.
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity
-	const touches = new Map<number, { x: number; y: number }>();
+	// 화면에 닿은 손가락의 위치입니다. 화면에서 읽지 않으므로 바뀌어도 다시 그리는 곳은 없습니다.
+	const touches = new SvelteMap<number, { x: number; y: number }>();
 	let fitted = false;
 
 	$effect(() => {
@@ -105,7 +106,7 @@
 		svg?.setPointerCapture?.(event.pointerId);
 	}
 
-	function pinchState(): Gesture {
+	function pinchState(): Pinch {
 		const [a, b] = [...touches.values()];
 		return {
 			type: 'pinch',
@@ -295,7 +296,7 @@
 		if (!gesture) return;
 		if (gesture.type === 'pinch') {
 			if (touches.size < 2) return;
-			const next = pinchState() as Extract<Gesture, { type: 'pinch' }>;
+			const next = pinchState();
 			view.zoomAt(next.x, next.y, next.distance / gesture.distance);
 			view.panBy(next.x - gesture.x, next.y - gesture.y);
 			gesture = next;

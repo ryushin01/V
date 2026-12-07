@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { on } from 'svelte/events';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { SITE } from '#shared/config';
@@ -104,16 +105,16 @@
 			clearTimeout(timer);
 			timer = setTimeout(refresh, 300);
 		});
-		const onVisible = () => {
+		// svelte/events의 on()은 이벤트를 걸고 떼는 함수를 돌려줍니다(removeEventListener를 따로 쓰지 않음).
+		const off = on(document, 'visibilitychange', () => {
 			if (document.visibilityState !== 'visible' || !stale) return;
 			stale = false;
 			void refresh();
-		};
-		document.addEventListener('visibilitychange', onVisible);
+		});
 		return () => {
 			stop();
+			off();
 			clearTimeout(timer);
-			document.removeEventListener('visibilitychange', onVisible);
 		};
 	});
 

@@ -1,13 +1,11 @@
 <script lang="ts">
 	import type { CatalogEntry } from '../model/types';
 	import ModelGlyph from './ModelGlyph.svelte';
-	import { MODEL_GLYPHS, type GlyphId } from './model-glyphs';
+	import { isGlyphId } from './model-glyphs';
 
 	let { entry }: { entry: CatalogEntry } = $props();
 
-	const modelGlyph = $derived(
-		entry.glyph && entry.glyph in MODEL_GLYPHS ? (entry.glyph as GlyphId) : null
-	);
+	const modelGlyph = $derived(entry.glyph && isGlyphId(entry.glyph) ? entry.glyph : null);
 
 	const w = $derived(entry.width);
 	const d = $derived(entry.depth);

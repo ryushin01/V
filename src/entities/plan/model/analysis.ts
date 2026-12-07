@@ -344,9 +344,12 @@ function analyzePower(
 		target.node.load += device.entry.watts;
 	}
 
+	// 멀티탭에 걸린 부하를 그 멀티탭을 꽂은 벽 콘센트에 더합니다. id로 바로 찾도록 Map을 씁니다.
+	const stripById = new Map(strips.map((node) => [node.item.data.id, node]));
+	const outletById = new Map(outlets.map((node) => [node.item.data.id, node]));
 	for (const connection of connections) {
-		const strip = strips.find((node) => node.item.data.id === connection.fromId);
-		const outlet = outlets.find((node) => node.item.data.id === connection.toId);
+		const strip = stripById.get(connection.fromId);
+		const outlet = outletById.get(connection.toId);
 		if (strip && outlet) outlet.load += strip.load;
 	}
 

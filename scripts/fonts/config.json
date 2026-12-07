@@ -2,7 +2,7 @@
 	"outDir": "src/app/styles/fonts",
 	"restDir": "static/fonts",
 	"scan": ["src"],
-	"dataExtensions": ["json", "svelte"],
+	"dataExtensions": ["json"],
 	"extra": "년월일시분초오전후요화수목금토만억조",
 	"fonts": [
 		{

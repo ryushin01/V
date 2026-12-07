@@ -29,12 +29,14 @@ export {
 	CATALOG,
 	LISTED_CATALOG,
 	SHOP_ENTRIES,
+	CATEGORY_KEYS,
 	CATEGORY_LABELS,
 	getCatalogEntry,
 	LAYER_ORDER,
 	matchesCatalogQuery,
 	registerCustomEntries,
 	resolveEntry,
+	SPEC_KEYS,
 	SPEC_LIMITS,
 	unregisterCustomEntry,
 	WATTS_BASIS_LABELS
@@ -53,6 +55,7 @@ export { copyPlan, createEmptyPlan, createSamplePlan } from './model/factory';
 export { findFreeSpot, halfExtents } from './model/placement';
 export {
 	CORNER_LABELS,
+	CORNERS,
 	cutoutLimits,
 	isOutsideRoom,
 	openingGeometry,
@@ -61,10 +64,12 @@ export {
 	roomOutline,
 	snapToWall,
 	WALL_LABELS,
+	WALLS,
 	wallLength,
 	wallRange
 } from './model/room';
 export { parsePlan, PLAN_FILE_MAX_BYTES, stringifyPlan } from './model/serialize';
+export { oneOf } from './model/guards';
 export type {
 	Analysis,
 	CatalogCategory,

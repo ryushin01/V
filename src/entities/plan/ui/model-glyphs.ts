@@ -1216,6 +1216,11 @@ export const MODEL_GLYPHS: Record<GlyphId, Draw> = {
 	]
 };
 
+/** 모델별 그림이 있는 id인지 봅니다. 'constructor' 같은 상속 속성 이름은 그림으로 보지 않습니다. */
+export function isGlyphId(id: string): id is GlyphId {
+	return Object.hasOwn(MODEL_GLYPHS, id);
+}
+
 export function drawModel(id: GlyphId, w: number, d: number): Shape[] {
 	return MODEL_GLYPHS[id](w, d);
 }

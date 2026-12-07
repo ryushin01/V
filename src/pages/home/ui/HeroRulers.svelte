@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
+	import { on } from 'svelte/events';
 	import { Ruler } from '#shared/ui';
 
 	/** 큰 눈금 64px, 잔눈금 8px 고정입니다. */
@@ -12,16 +13,15 @@
 	const track: Attachment<HTMLElement> = (node) => {
 		const parent = node.parentElement;
 		if (!parent) return;
-		const move = (event: PointerEvent) => {
-			const rect = parent.getBoundingClientRect();
-			pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-		};
-		const leave = () => (pointer = null);
-		parent.addEventListener('pointermove', move);
-		parent.addEventListener('pointerleave', leave);
+		const offs = [
+			on(parent, 'pointermove', (event) => {
+				const rect = parent.getBoundingClientRect();
+				pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+			}),
+			on(parent, 'pointerleave', () => (pointer = null))
+		];
 		return () => {
-			parent.removeEventListener('pointermove', move);
-			parent.removeEventListener('pointerleave', leave);
+			for (const off of offs) off();
 		};
 	};
 </script>

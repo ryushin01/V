@@ -10,6 +10,7 @@
 	 * 건너뛰기 처리기를 붙이면 `data-ready`를 달아, E2E가 수화가 끝났는지 알 수 있게 합니다.
 	 */
 	import { onMount } from 'svelte';
+	import { on } from 'svelte/events';
 
 	/** 건너뛸 때 덮개가 걷히는 시간(ms). */
 	const LEAVE_MS = 160;
@@ -42,8 +43,7 @@
 			timers.push(window.setTimeout(finish, LEAVE_MS));
 		};
 
-		window.addEventListener('keydown', skip);
-		window.addEventListener('click', skip);
+		const offs = [on(window, 'keydown', skip), on(window, 'click', skip)];
 		ready = true;
 		// 수화(hydration) 전에 이미 끝났다면 finished가 바로 풀려 곧장 정리됩니다.
 		const animations = root.getAnimations?.({ subtree: true }) ?? [];
@@ -51,8 +51,7 @@
 		timers.push(window.setTimeout(finish, FAILSAFE_MS));
 
 		return () => {
-			window.removeEventListener('keydown', skip);
-			window.removeEventListener('click', skip);
+			for (const off of offs) off();
 			for (const timer of timers) window.clearTimeout(timer);
 			// 재생 중에 화면을 떠나도 다시 돌아왔을 때 재생하지 않게 표시를 지웁니다.
 			done = true;
