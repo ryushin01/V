@@ -12,6 +12,7 @@ import { dev, version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { self } from '$app/service-worker';
 
+// 버전마다 저장소 이름이 달라서, 새 버전이 활성화되면 옛 저장소를 통째로 지웁니다.
 const APP_CACHE = `v-app-${version}`;
 const NAVIGATION_TIMEOUT_MS = 4000;
 /** 편집 화면(/plans/…)처럼 미리 그리지 않은 주소에 줄 대체 페이지입니다. */
@@ -23,6 +24,7 @@ const toUrl = (path: string) => (path.startsWith('/') ? path : `/${path}`);
 const isPrecachedFont = (path: string) =>
 	/\.woff2$/.test(path) && !/(cyrillic|greek|vietnamese)/.test(path);
 
+// 설치할 때 미리 저장할 주소 목록입니다.
 const PRECACHE = [
 	...immutable
 		.map(({ path }) => toUrl(path))
@@ -35,10 +37,12 @@ const PRECACHE = [
 		.filter((path) => !/^\/fonts\/[^/]+\//.test(path) && !/\.(txt|xml|jpg)$/.test(path))
 ];
 
+// 설치: 목록의 파일을 모두 저장합니다(하나라도 실패하면 설치가 실패해 반쪽 저장본이 남지 않음).
 self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(APP_CACHE).then((cache) => cache.addAll(PRECACHE)));
 });
 
+// 활성화: 현재 버전이 아닌 저장소를 지웁니다.
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
@@ -61,6 +65,7 @@ async function navigate(request: Request, url: URL): Promise<Response> {
 	const network = fetch(request);
 	if (!saved) return network;
 	// 저장본이 있으면 네트워크가 실패하거나 너무 오래 걸릴 때 저장본을 줍니다.
+	// 네트워크가 4초 안에 답하지 않으면 저장본으로 대신합니다(느린 연결에서도 화면이 뜨게).
 	const timeout = new Promise<Response>((resolve) =>
 		setTimeout(() => resolve(saved.clone()), NAVIGATION_TIMEOUT_MS)
 	);
@@ -82,11 +87,13 @@ async function cacheFirst(request: Request, cacheName: string): Promise<Response
 
 self.addEventListener('fetch', (event) => {
 	const { request } = event;
+	// 개발 서버와 GET이 아닌 요청은 건드리지 않습니다.
 	if (dev || request.method !== 'GET') return;
 	const url = new URL(request.url);
 	// 다른 출처(Sentry 등)와 범위 요청은 그대로 둡니다.
 	if (url.origin !== self.location.origin || request.headers.has('range')) return;
 
+	// 요청 종류별 전략: 페이지 이동은 네트워크 우선, 해시 파일·글꼴은 저장본 우선, 미리 저장한 나머지는 저장본이 있으면 그것을 씁니다.
 	if (request.mode === 'navigate') {
 		event.respondWith(navigate(request, url));
 	} else if (url.pathname.startsWith('/_app/immutable/') || url.pathname.startsWith('/fonts/')) {

@@ -18,6 +18,7 @@
 
 	let { children }: LayoutProps = $props();
 
+	// 한글 글꼴 조각 목록은 첫 화면이 뜬 뒤에 붙입니다. 화면을 떠나면 정리 함수가 붙인 것을 걷습니다.
 	onMount(() => {
 		// 한글 글꼴마다 나머지 글자 조각 목록(pnpm fonts가 만든 <글꼴>-rest.css)을 붙입니다.
 		const cancels = [
