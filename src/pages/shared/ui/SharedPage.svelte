@@ -1,4 +1,5 @@
 <script lang="ts">
+	// 공유 링크(/shared#…)로 받은 배치도를 읽기 전용으로 보여 주고 "내 배치도로 복사"를 제공합니다. 배치도는 주소의 # 뒤에 압축되어 있어 서버를 거치지 않습니다.
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -7,12 +8,14 @@
 	import { decodeShareHash, PlanPreview, savePlan, type PlanData } from '#entities/plan';
 	import { ThemeToggle } from '#features/toggle-theme';
 
+	// plan: 읽은 배치도(없으면 null). error: 읽기 오류. saveError: 복사 저장 오류. notice: 다른 링크로 바뀌었다는 안내. loading·saving: 진행 상태.
 	let plan = $state.raw<PlanData | null>(null);
 	let error = $state('');
 	let saveError = $state('');
 	let notice = $state('');
 	let loading = $state(true);
 	let saving = false;
+	// main·heading: 초점을 옮기려고 잡아 두는 요소.
 	let main = $state<HTMLElement>();
 	let heading = $state<HTMLHeadingElement>();
 	/** 마지막으로 읽은 해시와 읽기 차례입니다. 해시가 빠르게 바뀌어도 마지막 해시의 결과만 씁니다. */
@@ -30,6 +33,7 @@
 		readHash = hash;
 		const run = ++readRun;
 		loading = true;
+		// 해시를 풀고 검사합니다(형식이 틀리면 오류 문구). 더 늦게 시작한 읽기가 있으면 이 결과는 버립니다.
 		const result = await decodeShareHash(hash);
 		if (run !== readRun) return;
 		const hadFocus = !!main?.contains(document.activeElement);
@@ -53,6 +57,7 @@
 		void load();
 	});
 
+	// 받은 배치도를 이 브라우저에 저장하고 편집 화면으로 이동합니다. 저장 시각은 지금으로 바꿉니다.
 	async function copyToMine() {
 		if (!plan || saving) return;
 		saving = true;
@@ -68,8 +73,10 @@
 	}
 </script>
 
+<!-- 해시만 바뀌는 이동(다른 링크 붙여 넣기, 뒤로가기)에도 화면을 다시 읽습니다. -->
 <svelte:window onhashchange={load} onpopstate={load} />
 
+<!-- 공유 화면은 검색 엔진에 노출하지 않습니다(noindex). -->
 <PageMeta
 	title={plan ? `${plan.name} | 공유된 배치도 | V` : '공유된 배치도 | V'}
 	description="V에서 만든 데스크·게이밍 셋업 배치도를 받았습니다. 열어 보고 내 배치도로 복사할 수 있습니다."
