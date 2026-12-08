@@ -353,12 +353,14 @@
 		gesture = null;
 	}
 
+	// 포인터 동작이 시스템에 의해 취소되면(전화 수신 등) 진행 중인 물건 동작을 되돌립니다.
 	function handleCancel(event: PointerEvent) {
 		touches.delete(event.pointerId);
 		if (isItemGesture(gesture)) session.cancelGesture();
 		gesture = null;
 	}
 
+	// Ctrl/⌘+휠은 포인터 위치를 기준으로 확대·축소하고, 그냥 휠은 화면을 이동합니다.
 	function handleWheel(event: WheelEvent) {
 		event.preventDefault();
 		if (event.ctrlKey || event.metaKey) {
@@ -369,6 +371,7 @@
 		}
 	}
 
+	// 물건에 초점이 있을 때의 키보드 조작: 방향키 이동(Shift는 1cm, 기본 10cm), R 회전, Delete 삭제, Enter는 이름 입력란으로 이동.
 	function handleItemKeydown(event: KeyboardEvent, item: PlacedItem) {
 		// Ctrl+R 같은 브라우저 단축키와 되돌리기는 그대로 둡니다.
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -394,6 +397,7 @@
 		}
 	}
 
+	// Esc는 거리 재기·축척 맞추기·물건 끌기를 각각 취소합니다.
 	function handleWindowKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && measuring) stopMeasure();
 		if (event.key === 'Escape' && session.calibration) session.cancelCalibration();
@@ -408,6 +412,7 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
+<!-- 위·왼쪽 눈금자와 그 안의 도면 영역입니다. 눈금자에는 마우스 위치와 선택한 물건의 범위가 표시됩니다. -->
 <div class="stage">
 	<div class="corner measure" aria-hidden="true">cm</div>
 	<Ruler
@@ -434,6 +439,7 @@
 		bind:clientWidth={view.width}
 		bind:clientHeight={view.height}
 	>
+		<!-- 도면(SVG): 포인터 이벤트로 이동·끌기·회전·핀치를 처리합니다. 키보드 사용자는 물건에 초점을 두고 방향키를 씁니다. -->
 		<svg
 			bind:this={svg}
 			width="100%"
@@ -450,6 +456,7 @@
 			class:calibrating={!!session.calibration || measuring}
 		>
 			<defs>
+				<!-- 배경의 점 격자(50cm 간격). 확대해도 점 간격이 너무 좁아지지 않게 최소 10px로 둡니다. -->
 				<pattern
 					id="dots"
 					width={Math.max(10, 50 * view.scale)}
@@ -462,6 +469,7 @@
 				</pattern>
 			</defs>
 			<rect width="100%" height="100%" fill="url(#dots)" />
+			<!-- 이 안은 방 좌표(cm)로 그립니다: 방 → 평면도 이미지 → 전원 선 → 물건 → X-ray → 축척·거리 재기 표시 → 선택 물건의 벽까지 치수 -->
 			<g transform={`translate(${view.offsetX} ${view.offsetY}) scale(${view.scale})`}>
 				<RoomOutline room={session.room} />
 				{#if session.underlay}
@@ -478,6 +486,7 @@
 						data-testid="underlay"
 					/>
 				{/if}
+				<!-- X-ray가 꺼져 있을 때만 전원 선을 그립니다(X-ray는 길이까지 함께 그림). -->
 				{#if showCables && !xray.on}
 					{#each cables as { connection, from, to } (`${connection.fromId}-${connection.toId}`)}
 						<line
@@ -541,6 +550,7 @@
 						<circle class="calibration-point" cx={point.x} cy={point.y} r={5 / view.scale} />
 					{/each}
 				{/if}
+				<!-- 선택한 물건에서 사방 벽까지의 거리선과 숫자 -->
 				{#if dimensions && selectedBounds}
 					{@const size = 11 / view.scale}
 					<g class="dimension" font-size={size}>
@@ -574,6 +584,7 @@
 				{/if}
 			</g>
 		</svg>
+		<!-- 포인터 위치의 십자선과 좌표(X, Y) 표시. 장식이라 스크린리더에서는 숨깁니다. -->
 		{#if shownPointer}
 			<div
 				class="cross h"
@@ -612,6 +623,7 @@
 				>방향키로 십자선을 10cm씩, Shift와 함께 1cm씩 옮기고 Enter로 점을 찍습니다.</span
 			>
 		{/if}
+		<!-- 확대·축소·전체 보기·이동 버튼: 마우스 없이도 화면 조작을 할 수 있게 합니다. -->
 		<div class="controls" role="group" aria-label="화면 조작">
 			<Button size="sm" aria-label="축소" title="축소" onclick={() => view.zoomCenter(1 / 1.25)}
 				><Icon name="minus" /></Button
