@@ -37,7 +37,7 @@ export const SHOP_FEED: ShopFeed = {
 		},
 		{
 			"id": "phoenix-keyboard",
-			"name": "피닉스 키보드",
+			"name": "Phoenix Keyboard TKL",
 			"brand": "Phoenix",
 			"category": "keyboard",
 			"price": 239000,
@@ -50,6 +50,15 @@ export const SHOP_FEED: ShopFeed = {
 			"category": "monitor",
 			"price": 1790000,
 			"widthCm": 119.5,
+			"diagonalInch": 49,
+			"aspect": "32:9"
+		},
+		{
+			"id": "samsung-odyssey-oled-g9-g95sd",
+			"name": "삼성전자 오디세이 OLED G9 G95SD (LS49DG952)",
+			"brand": "Samsung",
+			"category": "monitor",
+			"price": 1790000,
 			"diagonalInch": 49,
 			"aspect": "32:9"
 		},
