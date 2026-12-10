@@ -57,7 +57,7 @@ pnpm dev   # http://localhost:5173
 - CSS: Stylelint(`.stylelintrc.json`, `stylelint-config-standard` + `stylelint-config-html/svelte`로 `.svelte`의 `<style>`도 검사) — 클래스 이름은 kebab-case(BEM `__`·`--` 허용), `:global` 허용.
 - 서식: Prettier(`.prettierrc`, Biome 없음) — 탭 들여쓰기, 작은따옴표, 끝 쉼표 없음, 한 줄 100자, `prettier-plugin-svelte`. Markdown도 Prettier 검사 대상입니다(표 정렬 포함).
 - `localStorage`·IndexedDB 읽기·쓰기는 실패해도 화면이 멈추지 않게 감쌉니다. 파일·공유 링크에서 온 값은 `entities/plan/model/guards.ts`로 검사합니다.
-- 화면 글자를 바꾸면 `pnpm fonts`를 다시 돌립니다(빠지면 `fonts.test.ts` 실패, `.svelte`는 주석 글자도 셈). 한글 굵기는 500까지만 씁니다.
+- 화면 글자를 바꾸면 `pnpm fonts`를 다시 돌립니다(빠지면 `fonts.test.ts` 실패, `.svelte`도 Svelte 파서로 마크업 글자·문자열만 세고 주석은 세지 않음). 한글 굵기는 500까지만 씁니다.
 - 외부 스크립트·이미지를 새로 쓰면 CSP 지시어(`vite.config.ts`의 `csp`)를 함께 고칩니다. `src/app.html`의 인라인 스크립트는 한 블록으로 둡니다.
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
 - **타입: TypeScript strict**(`tsconfig.json`, `$app/tsconfig` 확장). `any`·`as` 단언·`@ts-ignore`는 피하고, 외부 입력(배치도 파일, 공유 링크, 쇼핑몰 피드)은 `guards.ts` 등으로 검사합니다.
@@ -65,7 +65,7 @@ pnpm dev   # http://localhost:5173
 
 ## 6. Git·PR
 
-- **흐름: GitHub Flow.** `main`에 직접 커밋·푸시하지 않습니다(예외: `gear-sync.yml` 워크플로가(작성자 ryushin01) 매일 `chore: 쇼핑몰 제품 동기화`를 main에 올림). 최신 `main`에서 브랜치를 만들어 PR로만 병합합니다. PR은 목적 하나로 작게, 본문에 무엇·왜·검사 결과를 적습니다.
+- **흐름: GitHub Flow.** `main`에 직접 커밋·푸시하지 않습니다(예외: `gear-sync.yml` 워크플로가(작성자 ryushin01) 매일 `chore: 쇼핑몰 제품 동기화`를 `sync/shop-feed`에서 CI 전체로 검사한 뒤 main에 fast-forward로 올림. `main`의 필수 검사는 `check`이고, 봇 커밋은 CI가 돌지 않아 동기화가 통과한 커밋에 같은 이름의 성공 상태를 남김). 최신 `main`에서 브랜치를 만들어 PR로만 병합합니다. PR은 목적 하나로 작게, 본문에 무엇·왜·검사 결과를 적습니다.
 - **브랜치 이름:** `feat/…`, `fix/…`, `refactor/…`, `docs/…`, `test/…`, `chore/…`, `release/…`. 이 저장소는 버전을 브랜치 이름에 넣어 왔습니다(예: `feat/v1.3.0-hud-redesign`, `fix/v1.1.1-logo-border`).
 - **커밋 메시지: Conventional Commits.** `<타입>: <한국어 요약>`, 타입은 `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `chore`, `ci`, `build`. 호환이 깨지면 본문에 `BREAKING CHANGE:`. 실제 예: `feat: 디자인을 My First Gear 쇼핑몰의 HUD 개편에 맞춤, 1.3.0`, `fix: 첫 화면 헤더 로고의 회색 테두리 없앰`.
   - 표준과 다른 점: 버전은 커밋 제목 끝에 `, x.y.z`로 붙이거나(표준은 `(x.y.z)`), PR 제목 앞에 `1.3.0: …`·`feat: 1.1.0 — …`처럼 붙여 왔습니다. 새 PR은 표준 `(x.y.z)`를 써도 됩니다.
@@ -82,7 +82,7 @@ pnpm dev   # http://localhost:5173
 - Cloudflare Pages 프로젝트 `v-ryushin01`(정적 결과물 `build/`, 2026-12-06 Vercel에서 옮김). **main만 배포**합니다: `.github/workflows/deploy.yml`이 `pnpm build` 뒤 `wrangler pages deploy`(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). 매일 동기화(`gear-sync.yml`)는 커밋했을 때 배포 워크플로를 직접 부릅니다.
 - 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`(`/plans/*` → `spa.html`)에 둡니다. `/shared`는 `shared.html`이, 없는 주소는 `404.html`이 그대로 나갑니다.
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 금액은 가상 데이터입니다.
-- `gear-sync.yml`: 매일 03:50(KST) My-First-Gear 쇼핑몰 피드(`/feed/gear.json`)를 받아 없는 제품을 카탈로그에 들이고, 바뀌면 `pnpm fonts`·`check`·`test` 뒤 main에 올립니다(→ 운영 배포).
+- `gear-sync.yml`: 매일 03:50(KST) My-First-Gear 쇼핑몰 피드(`/feed/gear.json`)를 받아 없는 제품을 카탈로그에 들이고, 바뀌면 `pnpm fonts`·`typecheck`·`test` 뒤 `sync/shop-feed`에 커밋하고 CI 전체(`ci.yml`)를 통과하면 main에 올립니다(→ 운영 배포).
 - 배포 뒤 운영 주소·공유·편집 화면이 200인지 확인합니다.
 - 릴리스: 병합 뒤 태그 `vX.Y.Z`, 제목 `vX.Y.Z`, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`.
 - 보관함 계획 문서: `~/Documents/Obsidian Vault/V v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.

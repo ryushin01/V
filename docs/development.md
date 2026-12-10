@@ -125,7 +125,7 @@ My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제�
 - `pnpm fonts`가 글꼴마다 두 가지를 만듭니다.
   - `src/app/styles/fonts/<글꼴>.css`, `<글꼴>/<글꼴>-<굵기>-ui.woff2`: 소스(`.ts` 문자열, `.svelte`, JSON)에 쓰인 한글·기호만 담은 파일입니다. 본문 글꼴 IBM Plex Sans KR은 앞에 영문 글꼴이 없어 영문·숫자도 직접 그리므로 `config.json`의 `"ascii": true`로 소스에 쓰인 ASCII도 담습니다(1.4.2, 빼면 흔한 영문·숫자마다 조각을 받아 서비스 워커가 저장하지 않은 조각 때문에 오프라인에서 대체 글꼴로 떨어졌음). `+layout.svelte`가 불러와 첫 화면과 함께 받습니다.
   - `static/fonts/<글꼴>-rest.css`, `<글꼴>/<글꼴>-<굵기>-<번호>.woff2`: 나머지 글자를 Google Fonts 한국어 글꼴과 같은 글자 묶음으로 나눈 조각입니다. `attachRestFonts`가 페이지를 다 받고 1초 뒤 한가할 때 글꼴마다 붙이고, 브라우저는 화면에 쓴 글자(사용자가 입력한 제품 이름 등)가 든 조각만 받습니다.
-- 화면 글자를 바꾸면 `pnpm fonts`를 다시 실행합니다. 빠진 글자가 있으면 `src/app/styles/fonts.test.ts`가 실패합니다(`.svelte`는 주석 글자도 셉니다). 원본 글꼴을 바꾸면 `pnpm fonts --all`로 조각까지 다시 만듭니다.
+- 화면 글자를 바꾸면 `pnpm fonts`를 다시 실행합니다. 빠진 글자가 있으면 `src/app/styles/fonts.test.ts`가 실패합니다(`.svelte`도 Svelte 파서로 마크업 글자·문자열만 세고 주석은 세지 않습니다). 원본 글꼴을 바꾸면 `pnpm fonts --all`로 조각까지 다시 만듭니다.
 - 한글은 쓰는 굵기만 둡니다. 화면의 굵기는 500까지만 쓰고(HUD 개편), 그보다 굵게 쓰면 브라우저가 500을 굵게 합성합니다.
 
 ## 디자인 (HUD)

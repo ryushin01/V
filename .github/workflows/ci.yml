@@ -2,27 +2,65 @@ name: CI
 
 # 검사 내용은 scripts/check.mjs(pnpm check)에 있고, 여기서는 묶음별로 나눠 병렬로 부릅니다.
 # 로컬에서는 pnpm check 한 번으로 같은 검사를 모두 돌립니다.
+# main 푸시는 문서만 바꾼 커밋을 검사하지 않습니다. PR은 늘 돌고, 문서만 바뀌면 changes 잡이 빌드 뒤 작업을 건너뛰어
+# 필수 검사 check가 통과로 끝납니다.
 on:
   push:
     branches: [main]
     paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
   pull_request:
-    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  # 쇼핑몰 제품 동기화(gear-sync.yml)가 동기화 브랜치를 main에 올리기 전에 같은 검사를 부릅니다.
+  workflow_call:
+    inputs:
+      ref:
+        description: 검사할 브랜치
+        type: string
+        required: true
 
 # 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: 바뀐 파일
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - id: filter
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BASE" HEAD)
+          else
+            files='(비교 기준 없음)'
+          fi
+          echo "$files"
+          if echo "$files" | grep -qvE '(\.md$|^docs/|^LICENSE$)'; then
+            echo 'code=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'code=false' >> "$GITHUB_OUTPUT"
+          fi
+
   static:
     name: Format · Lint · FSD · Typecheck · Unit(coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       # pnpm 버전은 package.json의 packageManager를 따릅니다.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -51,9 +89,13 @@ jobs:
 
   build:
     name: Build · Storybook
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -95,6 +137,8 @@ jobs:
             projects: --project=visual --project=storybook
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -133,6 +177,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -150,3 +196,14 @@ jobs:
           path: .lighthouseci/
           include-hidden-files: true
           retention-days: 7
+
+  # main 보호 규칙의 필수 검사로 거는 잡입니다. 문서만 바뀐 PR은 빌드 뒤 잡을 건너뛰므로 건너뜀도 통과로 봅니다.
+  check:
+    name: check
+    needs: [changes, static, build, e2e, perf]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'
