@@ -12,7 +12,7 @@
 
 - 빌드는 `pnpm build`(`vite build && cp build/spa.html build/404.html`), 결과 폴더는 `build/`입니다. 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`입니다.
 - 환경 변수는 `VITE_SENTRY_DSN`(선택, 공개돼도 되는 값)뿐입니다. 비밀값은 없습니다.
-- `main` 푸시에는 Ignored Build Step이 없어 문서만 바꿔도 병합하면 배포됩니다. `gear-sync.yml`이 매일 03:50(KST)에 제품이 바뀌었을 때 `main`에 커밋하므로 그때도 배포됩니다([INTEGRATION.md](INTEGRATION.md)).
+- `main` 푸시에는 Ignored Build Step이 없어 문서만 바꿔도 병합하면 배포됩니다. `gear-sync.yml`이 매일 03:50(KST)에 제품이 바뀌었을 때 CI 전체를 통과한 동기화 커밋을 `main`에 올리고 배포 워크플로를 부르므로 그때도 배포됩니다([INTEGRATION.md](INTEGRATION.md)).
 - 2026-12-06 Vercel(Hobby) 팀이 무료 사용량 초과로 멈춰 Cloudflare Pages로 옮겼습니다. Actions가 막히면 이 Mac에서 `pnpm build && npx wrangler pages deploy build --project-name v-ryushin01 --branch main`으로 올립니다.
 
 ## 배포 전 점검
