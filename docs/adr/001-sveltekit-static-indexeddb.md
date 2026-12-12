@@ -22,10 +22,10 @@
 ## 4. 선택 이유
 
 - 서버가 없으면 비용·비밀값·개인정보 걱정이 없고, 배치도는 어차피 한 사람이 한 브라우저에서 만듭니다([시퀀스 다이어그램](../sequence-diagrams.md)).
-- SvelteKit 정적 빌드가 미리 그린 첫 화면과 서비스 워커를 한 도구로 제공하고, runes가 편집 상태(되돌리기 `$state.snapshot`·`$state.raw`)를 단순하게 만듭니다([개발 가이드](../development.md#runes-사용-방식)).
+- SvelteKit 정적 빌드가 미리 그린 첫 화면과 서비스 워커를 한 도구로 제공하고, runes가 편집 상태(되돌리기 `$state.snapshot`·`$state.raw`)를 단순하게 만듭니다([개발 가이드](../DEVELOPMENT.md#runes-사용-방식)).
 
 ## 5. 트레이드오프
 
 - 브라우저 저장소를 지우면 배치도가 사라지므로 JSON 내보내기와 전체 백업·복원을 제공합니다.
 - 기기 간 자동 동기화가 없습니다. 같은 브라우저의 여러 탭만 `BroadcastChannel`로 맞춥니다.
-- Vercel이 Svelte를 감지하면 없는 주소에 `index.html`을 내려 주므로 `rewrites` 대신 끝에 404를 명시한 `routes`를 써야 하고, 이때 `headers`를 함께 쓸 수 없어 응답 헤더도 `continue: true` 경로로 붙입니다([개발 가이드](../development.md#배포)).
+- Vercel이 Svelte를 감지하면 없는 주소에 `index.html`을 내려 주므로 `rewrites` 대신 끝에 404를 명시한 `routes`를 써야 하고, 이때 `headers`를 함께 쓸 수 없어 응답 헤더도 `continue: true` 경로로 붙입니다([개발 가이드](../DEVELOPMENT.md#배포)).

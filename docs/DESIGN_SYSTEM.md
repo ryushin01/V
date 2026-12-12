@@ -1,6 +1,6 @@
 # 디자인 시스템
 
-My First Gear 쇼핑몰의 HUD 개편(레퍼런스 The Spark)에 맞춘 디자인입니다(1.3.0). 토큰은 `src/app/styles/global.css`의 CSS 변수이고, 어두운 테마가 기본이며 밝은 테마는 흑백을 뒤집은 화면입니다. X-ray는 청사진 색 그대로입니다. 상세 설명은 [개발 가이드의 디자인(HUD)](development.md#디자인-hud)에 있습니다.
+My First Gear 쇼핑몰의 HUD 개편(레퍼런스 The Spark)에 맞춘 디자인입니다(1.3.0). 토큰은 `src/app/styles/global.css`의 CSS 변수이고, 어두운 테마가 기본이며 밝은 테마는 흑백을 뒤집은 화면입니다. X-ray는 청사진 색 그대로입니다. 상세 설명은 [개발 가이드의 디자인(HUD)](DEVELOPMENT.md#디자인-hud)에 있습니다.
 
 ## 색(밝은 테마 / 어두운 테마)
 

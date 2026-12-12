@@ -27,7 +27,7 @@
 ## 상태와 저장
 
 - 상태는 class 기반 `$state`·`$derived`, 되돌리기는 `$state.snapshot`·`$state.raw`입니다.
-- 배치도는 IndexedDB(`plans-db.ts`), 내 제품은 `custom-products` 저장소에 두고, 같은 브라우저의 여러 탭은 `BroadcastChannel('v-plans')`로 맞춥니다([개발 가이드](development.md#여러-탭)).
+- 배치도는 IndexedDB(`plans-db.ts`), 내 제품은 `custom-products` 저장소에 두고, 같은 브라우저의 여러 탭은 `BroadcastChannel('v-plans')`로 맞춥니다([개발 가이드](DEVELOPMENT.md#여러-탭)).
 - 공유 링크는 서버 없이 링크 안에 배치도를 담습니다. 전체 백업·복원과 JSON 내보내기·불러오기도 서버를 거치지 않습니다([시퀀스 다이어그램](sequence-diagrams.md)).
 
 ## 외부 연결
