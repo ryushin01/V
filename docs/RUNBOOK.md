@@ -32,7 +32,7 @@
 
 ### 배치도가 사라짐
 
-- 배치도는 사용자 브라우저의 IndexedDB에만 있어 서버에서 복구할 수 없습니다. 사용자가 받아 둔 JSON 내보내기·전체 백업으로 복원합니다(첫 화면 "전체 백업", 불러오기). 비공개 창(과 Playwright WebKit)은 IndexedDB에 Blob을 넣지 못하므로 바이트로 저장합니다([개발 가이드](development.md#내-제품-등록)).
+- 배치도는 사용자 브라우저의 IndexedDB에만 있어 서버에서 복구할 수 없습니다. 사용자가 받아 둔 JSON 내보내기·전체 백업으로 복원합니다(첫 화면 "전체 백업", 불러오기). 비공개 창(과 Playwright WebKit)은 IndexedDB에 Blob을 넣지 못하므로 바이트로 저장합니다([개발 가이드](DEVELOPMENT.md#내-제품-등록)).
 
 ### 배포 직후 열어 둔 탭이 옛 화면
 
@@ -40,7 +40,7 @@
 
 ### 오프라인에서 글자가 대체 글꼴로 보임
 
-- 화면 글자를 바꾸고 `pnpm fonts`를 다시 돌리지 않았을 수 있습니다. 빠진 글자가 있으면 `src/app/styles/fonts.test.ts`가 실패합니다([개발 가이드](development.md#글꼴)).
+- 화면 글자를 바꾸고 `pnpm fonts`를 다시 돌리지 않았을 수 있습니다. 빠진 글자가 있으면 `src/app/styles/fonts.test.ts`가 실패합니다([개발 가이드](DEVELOPMENT.md#글꼴)).
 
 ### 시각 회귀 테스트가 CI에서만 실패
 

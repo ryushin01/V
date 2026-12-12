@@ -1,6 +1,6 @@
 # AGENTS.md — V (데스크·게이밍 셋업 배치도)
 
-AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/development.md`, `docs/accessibility.md`, `docs/catalog.md`, `README.md`에 있고, 구조·연동·배포·운영은 `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
+AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/DEVELOPMENT.md`, `docs/accessibility.md`, `docs/catalog.md`, `README.md`에 있고, 구조·연동·배포·운영은 `docs/ARCHITECTURE.md`, `docs/INTEGRATION.md`, `docs/DEPLOYMENT.md`, `docs/RUNBOOK.md`, `docs/DESIGN_SYSTEM.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -13,7 +13,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 - Svelte 5(runes mode), SvelteKit 3 + adapter-static, TypeScript, SVG 2D, Scoped CSS, 서비스 워커(PWA), Storybook 10.
 - **FSD v2.1.** 층 순서(위→아래): `app` → `pages` → `features` → `entities` → `shared`. 층은 `src/` 바로 아래에 두고(SvelteKit 3에서 `kit.files`·`kit.alias` deprecated), `src/routes`는 페이지를 렌더링만 합니다.
 - import 경로는 `package.json`의 `imports`(`#entities/plan` 등)로, 공개 API(`index.ts`)만 연결되므로 건너뛸 수 없습니다. 한 페이지에서만 쓰는 코드는 그 페이지 슬라이스에(편집 세션은 `pages/editor`). `pnpm lint:fsd`(Steiger)로 검사합니다.
-- 컴포넌트 옆에 `*.stories.ts`와 테스트를 둡니다. 상태는 class 기반 `$state`·`$derived`, 되돌리기는 `$state.snapshot`·`$state.raw`(`docs/development.md`의 'runes 사용 방식').
+- 컴포넌트 옆에 `*.stories.ts`와 테스트를 둡니다. 상태는 class 기반 `$state`·`$derived`, 되돌리기는 `$state.snapshot`·`$state.raw`(`docs/DEVELOPMENT.md`의 'runes 사용 방식').
 - 서비스 워커(`src/service-worker/`)는 따로 둔 `tsconfig.json`으로 검사하고 루트 tsconfig·Steiger에서 뺍니다.
 
 ## 3. 설치·개발 명령
@@ -48,7 +48,7 @@ pnpm dev   # http://localhost:5173
 
 - `pnpm check` 묶음: `static`(`format:check`·`lint`·`lint:css`·`lint:fsd`·`typecheck`·`test:coverage`) → `build`(`build`·`build-storybook`) → `e2e`(`test:e2e`) → `perf`(`size`·`lhci`). CI(`.github/workflows/ci.yml`, PR·main 푸시, 문서만 바뀌면 건너뜀)는 같은 묶음을 잡으로 나눠 부르고(static·build 병렬, build 결과물을 e2e 2개·perf가 다시 씀), 커버리지 표를 잡 요약에 쓰며 실패할 때만 리포트·차이 이미지를 7일 보관합니다.
 - 커버리지(`vite.config.ts`의 `coverage.thresholds`): 전체는 도입 때 값 아래로 못 내려가고, 로직 계층(`entities/plan`의 analysis·serialize·guards·backup, api의 share-link·plans-db·plan-sync)은 파일마다 80% 이상. 시각 회귀 기준 이미지(`e2e/**/*-snapshots`)는 Linux에서만 비교하며 화면을 바꾸면 `pnpm test:visual:update`(홈 폴더 아래 저장소, Docker 필요)로 다시 만듭니다.
-- 오프라인 검사: `e2e/offline.spec.ts`는 localhost 밖 요청을 모두 막은 채 모든 화면·주요 상태(편집·카탈로그·X-ray·그림 저장·공유·축척·백업)를 처음 방문과 서비스 워커 저장 뒤 다시 방문 두 경우로 둘러보며 내용·axe·글꼴·바깥 요청 0건을 보고, `e2e/app.spec.ts`는 서비스 워커 저장 뒤 오프라인(`setOffline`)을 봅니다. 실행 중 바깥 API·CDN을 새로 부르지 않습니다(쇼핑몰 피드는 `gear-sync`만, 자세한 것은 `docs/development.md`).
+- 오프라인 검사: `e2e/offline.spec.ts`는 localhost 밖 요청을 모두 막은 채 모든 화면·주요 상태(편집·카탈로그·X-ray·그림 저장·공유·축척·백업)를 처음 방문과 서비스 워커 저장 뒤 다시 방문 두 경우로 둘러보며 내용·axe·글꼴·바깥 요청 0건을 보고, `e2e/app.spec.ts`는 서비스 워커 저장 뒤 오프라인(`setOffline`)을 봅니다. 실행 중 바깥 API·CDN을 새로 부르지 않습니다(쇼핑몰 피드는 `gear-sync`만, 자세한 것은 `docs/DEVELOPMENT.md`).
 - 커밋 때 husky가 lint-staged로 바뀐 파일에만 ESLint·Stylelint(`--fix`)와 Prettier를 돌립니다(`prepare`가 설치, CI에서는 실패해도 넘어감). 그래도 PR 전에 위 검사를 직접 돌립니다. CI·배포·릴리스 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 도구: 단위·컴포넌트는 Vitest + Testing Library(`@testing-library/svelte`·`user-event`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook addon-a11y). 스토리는 `e2e/storybook/stories.spec.ts`가 하나씩 열어 axe 위반이 있으면 실패하고 시각 비교도 합니다. `e2e/a11y.spec.ts`는 키보드 배치·룰러 십자선·거리 재기·대화상자·좁은 화면 상태를, `e2e/perf.spec.ts`는 물건 300개 방에서 프레임·INP를 봅니다.
 

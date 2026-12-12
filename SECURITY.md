@@ -25,7 +25,7 @@ V는 서버·로그인이 없고 배치도를 사용자 브라우저(IndexedDB)�
 
 - `static/_headers`(Cloudflare Pages)로 모든 응답에 `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`(카메라·마이크·위치·결제 등 끔), `Cross-Origin-Opener-Policy: same-origin`을 붙입니다.
 - `vite.config.ts`의 `csp`(해시 방식)가 각 페이지에 `<meta http-equiv="content-security-policy">`를 넣습니다. 스크립트는 같은 출처와 해시만, 연결은 같은 출처(와 `VITE_SENTRY_DSN`의 수집 주소)만 허용합니다. `src/app.html`의 인라인 스크립트는 한 블록으로 둡니다.
-- E2E가 `securitypolicyviolation`이 없는지 확인합니다. 외부 스크립트·이미지를 새로 쓰면 지시어를 함께 고칩니다([개발 가이드](docs/development.md#보안-csp)).
+- E2E가 `securitypolicyviolation`이 없는지 확인합니다. 외부 스크립트·이미지를 새로 쓰면 지시어를 함께 고칩니다([개발 가이드](docs/DEVELOPMENT.md#보안-csp)).
 
 ## 개인정보
 

@@ -123,7 +123,7 @@ src/
 
 | 문서                                           | 내용                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [개발 가이드](docs/development.md)             | 구조 규칙, runes 사용 방식, 점검 계산의 기준                                                  |
+| [개발 가이드](docs/DEVELOPMENT.md)             | 구조 규칙, runes 사용 방식, 점검 계산의 기준                                                  |
 | [실제 모델 카탈로그](docs/catalog.md)          | 모델별 치수·전력 기준과 출처                                                                  |
 | [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 항목별 대응                                                                         |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 물건 배치·점검·자동 저장, 탭 동기화, 서버 없는 공유 링크, JSON 내보내기와 불러오기, 전체 백업 |
@@ -146,7 +146,7 @@ src/
 | IBM Plex Mono     | 라벨·치수 (영문·숫자) | 400·500           | IBM Corp.                           | SIL OFL 1.1 | [IBM/plex](https://github.com/IBM/plex)                                                                                                                 |
 | 나눔고딕코딩      | 라벨·치수 (한글)      | 400               | NAVER Corp.                         | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Gothic+Coding) · [google/fonts](https://github.com/google/fonts/tree/main/ofl/nanumgothiccoding) |
 
-My First Gear 쇼핑몰의 HUD 개편과 같은 조합입니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 영문 글꼴은 Fontsource 패키지(`@fontsource/cormorant-upright`, `@fontsource/ibm-plex-mono`)로 넣고, 한글 글꼴은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고 나머지 글자는 글자 묶음별 조각(`static/fonts/`)으로 나눠 그 글자를 쓸 때만 받습니다([개발 가이드](docs/development.md#글꼴)). 한글 글꼴의 라이선스 전문은 `scripts/fonts/<글꼴>/OFL.txt`에 있습니다.
+My First Gear 쇼핑몰의 HUD 개편과 같은 조합입니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 영문 글꼴은 Fontsource 패키지(`@fontsource/cormorant-upright`, `@fontsource/ibm-plex-mono`)로 넣고, 한글 글꼴은 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고 나머지 글자는 글자 묶음별 조각(`static/fonts/`)으로 나눠 그 글자를 쓸 때만 받습니다([개발 가이드](docs/DEVELOPMENT.md#글꼴)). 한글 글꼴의 라이선스 전문은 `scripts/fonts/<글꼴>/OFL.txt`에 있습니다.
 
 ## 출처
 
