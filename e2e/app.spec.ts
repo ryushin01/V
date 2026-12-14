@@ -176,6 +176,29 @@ test.describe('키보드만으로 배치', () => {
 		await expect(desk).toHaveAttribute('aria-label', /회전 0도/);
 	});
 
+	test('Ctrl(⌘)+D로 선택한 물건을 복제하고, 입력란에서는 복제하지 않습니다', async ({ page }) => {
+		await openEmpty(page);
+		await addFromCatalog(page, '책상 140');
+		const items = page.locator('[data-item-id]');
+		await expect(items).toHaveCount(1);
+
+		await page.keyboard.press('ControlOrMeta+d');
+		await expect(items).toHaveCount(2);
+		await expect(page.locator('p.sr-only[role="status"]')).toContainText('책상 140을 복제했습니다');
+		// 복제본이 선택되고 초점을 받아 바로 옮길 수 있습니다.
+		await expect(items.nth(1)).toBeFocused();
+
+		// 이름 입력란에서는 글자 입력을 방해하지 않게 복제하지 않습니다.
+		await page.getByLabel('이름', { exact: true }).focus();
+		await page.keyboard.press('ControlOrMeta+d');
+		await expect(items).toHaveCount(2);
+
+		// 되돌리면 복제본이 사라집니다.
+		await items.first().focus();
+		await page.keyboard.press('ControlOrMeta+z');
+		await expect(items).toHaveCount(1);
+	});
+
 	test('삭제하면 초점을 잃지 않습니다', async ({ page }) => {
 		await openEmpty(page);
 		await addFromCatalog(page, '책상 140');
