@@ -7,6 +7,7 @@
 	import { Button, Icon, Ruler } from '#shared/ui';
 	import { LAYER_ORDER, RoomOutline, XrayOverlay } from '#entities/plan';
 	import { xray } from '#features/toggle-xray';
+	import { overlappedLabels } from '../lib/item-labels';
 	import PlanItem from './PlanItem.svelte';
 	import type { PlacedItem } from '../model/placed-item.svelte';
 	import type { Direction, EditorSession } from '../model/session.svelte';
@@ -80,6 +81,17 @@
 				.map((stand) => stand.id)
 		)
 	);
+	/**
+	 * 이름표끼리 겹치면 하나만 남깁니다. 선택한 물건이 먼저, 그다음은 위에 놓인 물건부터 자리를 잡습니다
+	 * (모니터와 그 아래 선반, 키보드와 책상처럼 가까이 겹쳐 놓은 물건의 이름이 뒤엉키던 문제).
+	 */
+	const hiddenLabels = $derived.by(() => {
+		const candidates = [...orderedItems]
+			.reverse()
+			.filter((item) => !occupiedStands.has(item.id))
+			.sort((a, b) => Number(b.id === session.selectedId) - Number(a.id === session.selectedId));
+		return new Set([...occupiedStands, ...overlappedLabels(candidates, view.scale)]);
+	});
 	const itemById = $derived(new Map(session.items.map((item) => [item.id, item])));
 	// 전원 연결마다 양 끝 물건을 찾아 선으로 그릴 짝을 만듭니다.
 	const cables = $derived(
@@ -505,7 +517,7 @@
 						scale={view.scale}
 						selected={session.selectedId === item.id}
 						warned={flagged.has(item.id)}
-						hideLabel={occupiedStands.has(item.id)}
+						hideLabel={hiddenLabels.has(item.id)}
 						onpointerdown={startMove}
 						onrotatestart={startRotate}
 						onkeydown={handleItemKeydown}
