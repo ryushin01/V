@@ -184,7 +184,7 @@
 		else void syncFromStorage();
 	}
 
-	// Ctrl/⌘+Z는 되돌리기, Ctrl/⌘+Shift+Z·Y는 다시 실행입니다.
+	// Ctrl/⌘+Z는 되돌리기, Ctrl/⌘+Shift+Z·Y는 다시 실행, Ctrl/⌘+D는 선택한 물건 복제입니다.
 	function handleKeydown(event: KeyboardEvent) {
 		if (!session || !(event.ctrlKey || event.metaKey)) return;
 		// 입력란에서 누른 Ctrl+Z는 브라우저의 글자 되돌리기에 맡깁니다.
@@ -197,6 +197,10 @@
 		} else if ((key === 'z' && event.shiftKey) || key === 'y') {
 			event.preventDefault();
 			session.redo();
+		} else if (key === 'd' && !event.shiftKey && !event.altKey && session.selectedId) {
+			// 브라우저의 북마크 추가(Ctrl+D)를 막고 복제합니다. 선택한 물건이 없으면 브라우저 동작을 그대로 둡니다.
+			event.preventDefault();
+			session.duplicateItem(session.selectedId);
 		}
 	}
 
