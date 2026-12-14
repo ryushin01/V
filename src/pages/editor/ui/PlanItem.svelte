@@ -1,7 +1,7 @@
 <script lang="ts">
 	// 도면(SVG) 위의 물건 하나입니다. 그림·선택 표시·회전 손잡이·이름을 그리고, 포인터와 키보드 조작을 부모(FloorPlan)에 넘깁니다.
-	import { localToWorld } from '#shared/lib/geometry';
 	import { ItemGlyph } from '#entities/plan';
+	import { LABEL_FONT_PX, labelPoint } from '../lib/item-labels';
 	import type { PlacedItem } from '../model/placed-item.svelte';
 
 	interface Props {
@@ -11,7 +11,7 @@
 		/** 선택됐는지 / 점검에서 문제로 지목됐는지 */
 		selected: boolean;
 		warned: boolean;
-		/** 위에 다른 물건이 놓여 이름을 그리면 겹치는 경우 */
+		/** 위에 다른 물건이 놓였거나 다른 이름표와 겹쳐, 이름을 그리면 겹치는 경우 */
 		hideLabel?: boolean;
 		onpointerdown: (event: PointerEvent, item: PlacedItem) => void;
 		onrotatestart: (event: PointerEvent, item: PlacedItem) => void;
@@ -40,19 +40,8 @@
 	const description = $derived(
 		`${item.name}, 가로 ${item.entry.width}, 세로 ${item.entry.depth}, X ${Math.round(item.x)}, Y ${Math.round(item.y)}, 회전 ${item.rotation}도${warned ? ', 점검 필요' : ''}`
 	);
-	// 이름을 그릴지: 화면에서 충분히 크고(64×22px 이상) 벽 물건이 아닐 때만(글자가 넘치는 것을 막음).
-	const showLabel = $derived(
-		!hideLabel &&
-			item.entry.width * scale >= 64 &&
-			item.entry.depth * scale >= 22 &&
-			item.entry.layer !== 'wall'
-	);
-	/** 책상과 TV장은 위에 놓인 물건을 가리지 않게 이름을 앞쪽 가장자리로 내립니다. */
-	const labelPoint = $derived(
-		item.entry.kind === 'desk' || item.entry.kind === 'stand'
-			? localToWorld(item.rect, 0, item.entry.depth * 0.32)
-			: { x: item.x, y: item.y }
-	);
+	// 이름을 그릴 자리(그리지 않으면 null). 조건과 자리는 겹침 계산(FloorPlan)과 같은 함수를 씁니다.
+	const namePoint = $derived(hideLabel ? null : labelPoint(item, scale));
 	// 회전 손잡이는 선택된 물건에만, 벽 물건은 회전하지 않으므로 제외합니다.
 	const canRotate = $derived(selected && item.entry.layer !== 'wall');
 	// 선택 표시(모서리 꺾쇠)의 길이와 물건과의 간격을 화면 픽셀로 정하고 cm로 바꿔 씁니다.
@@ -109,8 +98,10 @@
 	{/if}
 </g>
 <!-- 이름 글자는 물건 회전과 상관없이 똑바로 보이도록 그룹 밖에 그립니다. -->
-{#if showLabel}
-	<text class="name" x={labelPoint.x} y={labelPoint.y} font-size={11 / scale}>{item.name}</text>
+{#if namePoint}
+	<text class="name" x={namePoint.x} y={namePoint.y} font-size={LABEL_FONT_PX / scale}
+		>{item.name}</text
+	>
 {/if}
 
 <style>
