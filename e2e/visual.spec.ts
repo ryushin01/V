@@ -9,6 +9,7 @@ import { openSample, skipIntro } from './support';
  * 글꼴을 다 받은 뒤 찍습니다. 저장 시각처럼 바뀌는 글자는 가립니다.
  */
 
+// 조건부 건너뜀: 글자 그리기가 운영체제마다 달라 기준 이미지와 같은 Linux(CI·Docker)에서만 비교합니다.
 test.skip(
 	process.platform !== 'linux',
 	'기준 이미지는 Linux에서만 비교합니다(pnpm test:visual:update).'

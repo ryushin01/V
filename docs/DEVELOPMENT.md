@@ -160,12 +160,12 @@ My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제�
 
 Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물(`build/`)을 배포합니다(2026-12-06 Vercel에서 옮김). `main`에 병합하면 `.github/workflows/deploy.yml`이 빌드해 `wrangler pages deploy`로 올립니다. 배치도 편집 주소는 `static/_redirects`의 `/plans/* /spa 200`으로 `spa.html`을 내려 주고, 없는 주소는 Pages가 같은 내용의 `404.html`을 404 상태로 내려 줘 앱의 오류 화면이 뜹니다. 응답 헤더는 `static/_headers`입니다. 규칙을 바꾸면 `npx wrangler pages dev build`로 확인합니다.
 
-| 경로                                                        | 헤더                                                                                                                                                                                 |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 모든 응답                                                   | `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` |
-| `/_app/immutable/*` (이름에 해시가 있는 파일)               | `Cache-Control: public, max-age=31536000, immutable`                                                                                                                                 |
-| `/fonts/*`, `/brand/*`, 아이콘, `og-image.jpg`              | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (파일을 바꾸면 하루 안에 새 파일로 바뀜. 급하면 이름을 바꿈)                                                   |
-| HTML, `service-worker.js`, `manifest.webmanifest` 등 나머지 | Cloudflare Pages 기본값(`max-age=0, must-revalidate`): 매번 새 버전인지 확인                                                                                                         |
+| 경로                                                        | 헤더                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 모든 응답                                                   | `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Strict-Transport-Security: max-age=31536000; includeSubDomains` |
+| `/_app/immutable/*` (이름에 해시가 있는 파일)               | `Cache-Control: public, max-age=31536000, immutable`                                                                                                                                                                                                   |
+| `/fonts/*`, `/brand/*`, 아이콘, `og-image.jpg`              | `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` (파일을 바꾸면 하루 안에 새 파일로 바뀜. 급하면 이름을 바꿈)                                                                                                                     |
+| HTML, `service-worker.js`, `manifest.webmanifest` 등 나머지 | Cloudflare Pages 기본값(`max-age=0, must-revalidate`): 매번 새 버전인지 확인                                                                                                                                                                           |
 
 ## 보안 (CSP)
 

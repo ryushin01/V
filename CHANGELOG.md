@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 1.6.1 - 2026-12-15
+
+팀 점검에서 나온 보안 헤더 누락과 사유 없는 테스트 건너뜀을 정리했습니다.
+
+- 보안: 모든 응답에 `Strict-Transport-Security: max-age=31536000; includeSubDomains`를 붙임(`static/_headers`, `preload`는 되돌리기 어려워 넣지 않음). `SECURITY.md`·개발 가이드의 헤더 목록도 맞춤
+- 테스트: `static/_headers`에 HSTS가 있는지 보는 단위 테스트 추가, 시각 회귀의 Linux 전용 조건부 건너뜀(`e2e/visual.spec.ts`) 바로 위에 사유 주석
+
 ## 1.6.0 - 2026-12-14
 
 편집 화면에서 선택한 물건을 Ctrl(⌘)+D로 복제할 수 있습니다.
