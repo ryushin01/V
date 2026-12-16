@@ -4,10 +4,8 @@ name: CI
 # 로컬에서는 pnpm check 한 번으로 같은 검사를 모두 돌립니다.
 # main 푸시는 문서만 바꾼 커밋을 검사하지 않습니다. PR은 늘 돌고, 문서만 바뀌면 changes 잡이 빌드 뒤 작업을 건너뛰어
 # 필수 검사 check가 통과로 끝납니다.
+# main 병합 뒤에는 다시 돌리지 않음: 같은 코드를 PR에서 이미 검사했고, 배포는 deploy.yml이 따로 함(2026-12-16 코드 제로 단계 시간 단축 H)
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
   pull_request:
   # 쇼핑몰 제품 동기화(gear-sync.yml)가 동기화 브랜치를 main에 올리기 전에 같은 검사를 부릅니다.
   workflow_call:
