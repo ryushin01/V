@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 1.6.2 - 2026-12-16
+
+Dependabot #66의 의존성 부·수 버전 올림 21건 가운데 20건을 ryushin01 커밋으로 다시 만들었습니다(주 버전 올림 없음).
+
+- 런타임: `@sentry/browser` 11.26.0, `@fontsource/cormorant-upright` 5.3.1, `@fontsource/ibm-plex-mono` 5.3.2
+- 개발: `@sveltejs/kit` 3.5.2, `vite` 8.4.2, `@playwright/test` 1.66.0, `@lhci/cli` 0.17.0, `svelte-check` 4.7.9, `eslint` 10.16.0, `typescript-eslint` 8.75.0, `prettier` 3.10.2, `subset-font` 2.10.0 등
+- 제외: `prettier-plugin-svelte` 4.2.0은 컴포넌트 11개의 인라인 마크업 공백을 바꿔(화면 간격이 달라질 수 있음) 4.1.1에 둠
+
 ## 1.6.1 - 2026-12-15
 
 팀 점검에서 나온 보안 헤더 누락과 사유 없는 테스트 건너뜀을 정리했습니다.
