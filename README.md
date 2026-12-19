@@ -124,15 +124,15 @@ src/
 | 문서                                           | 내용                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [개발 가이드](docs/DEVELOPMENT.md)             | 구조 규칙, runes 사용 방식, 점검 계산의 기준                                                  |
-| [실제 모델 카탈로그](docs/catalog.md)          | 모델별 치수·전력 기준과 출처                                                                  |
-| [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 항목별 대응                                                                         |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 물건 배치·점검·자동 저장, 탭 동기화, 서버 없는 공유 링크, JSON 내보내기와 불러오기, 전체 백업 |
 | [아키텍처](docs/ARCHITECTURE.md)               | 구성, 계층, 상태와 저장, 결정 기록(ADR)                                                       |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 물건 배치·점검·자동 저장, 탭 동기화, 서버 없는 공유 링크, JSON 내보내기와 불러오기, 전체 백업 |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)         | HUD 색·글꼴·모양 토큰, 공용 컴포넌트                                                          |
+| [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 항목별 대응                                                                         |
 | [외부 연동](docs/INTEGRATION.md)               | 쇼핑몰 제품 목록 동기화, `/feed/gear.json`, Sentry                                            |
 | [배포](docs/DEPLOYMENT.md)                     | 환경, 배포 전 점검, 되돌리기                                                                  |
 | [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 문제별 조치                                                                        |
 | [보안 정책](SECURITY.md)                       | 제보 방법, 비밀값, CSP, 입력 검사                                                             |
+| [실제 모델 카탈로그](docs/catalog.md)          | 모델별 치수·전력 기준과 출처                                                                  |
 | [로드맵](ROADMAP.md)                           | 버전별 흐름과 다음 후보                                                                       |
 | [변경 기록](CHANGELOG.md)                      | 버전별 변경 사항                                                                              |
 
