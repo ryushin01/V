@@ -179,8 +179,7 @@
 	<!-- 전원 선과 길이: 케이블이 모자란 선은 강조색으로 그립니다. -->
 	{#each cables as cable (cable.key)}
 		<line
-			class="cable"
-			class:short={cable.short}
+			class={['cable', { short: cable.short }]}
 			x1={cable.x1}
 			y1={cable.y1}
 			x2={cable.x2}
@@ -188,8 +187,7 @@
 		/>
 		{#if cable.short || cable.length * scale >= MIN_CABLE_LABEL_PX}
 			<text
-				class="value"
-				class:short={cable.short}
+				class={['value', { short: cable.short }]}
 				x={(cable.x1 + cable.x2) / 2}
 				y={(cable.y1 + cable.y2) / 2}
 			>

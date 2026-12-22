@@ -465,7 +465,7 @@
 			onpointercancel={handleCancel}
 			onpointerleave={() => (pointer = null)}
 			onwheel={handleWheel}
-			class:calibrating={!!session.calibration || measuring}
+			class={{ calibrating: !!session.calibration || measuring }}
 		>
 			<defs>
 				<!-- 배경의 점 격자(50cm 간격). 확대해도 점 간격이 너무 좁아지지 않게 최소 10px로 둡니다. -->
@@ -485,7 +485,7 @@
 			<g transform={`translate(${view.offsetX} ${view.offsetY}) scale(${view.scale})`}>
 				<RoomOutline room={session.room} />
 				{#if session.underlay}
-					{@const image = session.underlay}
+					{const image = $derived(session.underlay)}
 					<image
 						class="underlay"
 						href={image.src}
@@ -502,8 +502,7 @@
 				{#if showCables && !xray.on}
 					{#each cables as { connection, from, to } (`${connection.fromId}-${connection.toId}`)}
 						<line
-							class="cable"
-							class:short={connection.tooShort}
+							class={['cable', { short: connection.tooShort }]}
 							x1={from.x}
 							y1={from.y}
 							x2={to.x}
@@ -533,7 +532,7 @@
 					/>
 				{/if}
 				{#if session.calibration}
-					{@const points = session.calibration.points}
+					{const points = $derived(session.calibration.points)}
 					{#if points.length === 2}
 						<line
 							class="calibration"
@@ -548,8 +547,8 @@
 					{/each}
 				{/if}
 				{#if measuring && measurePoints.length > 0}
-					{@const [a, b] = measurePoints}
-					{@const size = 11 / view.scale}
+					{const [a, b] = $derived(measurePoints)}
+					{const size = $derived(11 / view.scale)}
 					{#if b}
 						<g class="dimension measure-line" data-testid="measure-line">
 							<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
@@ -564,7 +563,7 @@
 				{/if}
 				<!-- 선택한 물건에서 사방 벽까지의 거리선과 숫자 -->
 				{#if dimensions && selectedBounds}
-					{@const size = 11 / view.scale}
+					{const size = $derived(11 / view.scale)}
 					<g class="dimension" font-size={size}>
 						<line x1="0" y1={dimensions.cy} x2={selectedBounds.minX} y2={dimensions.cy} />
 						<line

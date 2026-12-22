@@ -117,7 +117,7 @@
 		/>
 	</div>
 	<!-- 저장 상태는 바뀔 때마다 읽으면 이동 안내와 겹치므로 화면에만 보이고, 실패만 따로 알립니다. -->
-	<p class="status measure" class:failed={saveStatus === 'error'}>
+	<p class={['status measure', { failed: saveStatus === 'error' }]}>
 		{SAVE_LABEL[saveStatus]}
 	</p>
 	<!-- 저장 실패만 스크린리더에 알립니다. -->

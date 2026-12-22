@@ -67,8 +67,7 @@
 {#if playing}
 	<div
 		bind:this={root}
-		class="intro"
-		class:is-leaving={leaving}
+		class={['intro', { 'is-leaving': leaving }]}
 		aria-hidden="true"
 		data-testid="home-intro"
 		data-ready={ready ? '' : undefined}

@@ -49,8 +49,8 @@
 		<ul>
 			{#each session.room.cutouts as cutout (cutout.id)}
 				<!-- 다른 모서리와 겹치지 않고 통로가 남는 허용 범위(limits)와 접근성 이름(name)을 만듭니다. -->
-				{@const limits = cutoutLimits(session.room, cutout.corner)}
-				{@const name = `${CORNER_LABELS[cutout.corner]} 모서리`}
+				{const limits = $derived(cutoutLimits(session.room, cutout.corner))}
+				{const name = $derived(`${CORNER_LABELS[cutout.corner]} 모서리`)}
 				<li>
 					<fieldset>
 						<legend>{name}</legend>
@@ -114,7 +114,7 @@
 	{/if}
 	<ul>
 		{#each session.room.openings as opening, index (opening.id)}
-			{@const name = `${kindLabel(opening)} ${index + 1}`}
+			{const name = $derived(`${kindLabel(opening)} ${index + 1}`)}
 			<li>
 				<fieldset>
 					<legend>{name}</legend>

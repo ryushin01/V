@@ -49,8 +49,7 @@
 <div
 	bind:this={root}
 	bind:clientHeight={height}
-	class="scale"
-	class:is-dragging={dragging}
+	class={['scale', { 'is-dragging': dragging }]}
 	aria-hidden="true"
 	title="끌거나 눌러서 스크롤"
 	data-testid="page-scale"
