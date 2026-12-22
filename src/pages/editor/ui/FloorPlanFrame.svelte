@@ -6,4 +6,10 @@
 </script>
 
 <!-- 스토리에서 편집 화면과 같은 높이를 주는 틀입니다. -->
-<div style="height: 100vh"><FloorPlan {session} /></div>
+<div class="frame"><FloorPlan {session} /></div>
+
+<style>
+	.frame {
+		height: 100vh;
+	}
+</style>
