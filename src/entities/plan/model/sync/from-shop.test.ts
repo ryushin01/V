@@ -86,6 +86,36 @@ describe('쇼핑몰 제품 동기화', () => {
 		expect(synth.dimsBasis).toBeUndefined();
 	});
 
+	it('18인치 미만 포터블·보조 모니터는 USB-C 전원(약 10W)과 얇은 받침으로 봅니다', () => {
+		const [portable, desk] = shopEntries(
+			feed([
+				{
+					id: 'acme-portable-15',
+					name: 'ACME 포터블 15.6',
+					brand: 'ACME',
+					category: 'monitor',
+					price: 1,
+					diagonalInch: 15.6,
+					aspect: '16:9'
+				},
+				{
+					id: 'acme-27',
+					name: 'ACME 27',
+					brand: 'ACME',
+					category: 'monitor',
+					price: 1,
+					diagonalInch: 27,
+					aspect: '16:9'
+				}
+			]),
+			MODEL_ENTRIES
+		);
+		expect(portable).toMatchObject({ kind: 'monitor', depth: 12, watts: 10, wattsBasis: 'usb' });
+		expect(portable.width).toBeCloseTo(36, 0);
+		// 데스크톱 모니터는 그대로 콘센트 전원으로 추정합니다.
+		expect(desk).toMatchObject({ watts: 45, wattsBasis: 'estimate' });
+	});
+
 	it('객체가 물려받은 이름(constructor 등)이 와도 멈추지 않고 건너뜁니다', () => {
 		const entries = shopEntries(
 			feed([

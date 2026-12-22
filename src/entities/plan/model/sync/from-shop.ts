@@ -317,9 +317,16 @@ function shape(item: ShopFeedItem): ShopBase | undefined {
 	// 카테고리마다 상품 이름·쇼핑몰 값으로 기본 모양을 다듬습니다.
 	switch (item.category) {
 		// 모니터: 대각선(인치)과 화면 비율로 가로 길이를 계산하고, 크기에 따라 전력을 45/70/120W로 정합니다.
+		// 18인치 미만은 포터블·보조 모니터라 USB-C로 전원을 받고(약 10W) 받침이 얇습니다.
 		case 'monitor': {
 			const inch = item.diagonalInch;
 			if (!inch) return base;
+			if (inch < 18) {
+				const width = round(
+					inch * 2.54 * (own(ASPECT_WIDTH, item.aspect) ?? ASPECT_WIDTH['16:9']) + 1
+				);
+				return { ...base, width, depth: 12, cable: 100, watts: 10, wattsBasis: 'usb' };
+			}
 			const width = round(
 				inch * 2.54 * (own(ASPECT_WIDTH, item.aspect) ?? ASPECT_WIDTH['16:9']) + 2
 			);
@@ -428,8 +435,8 @@ export function shopEntries(feed: ShopFeed, models: readonly CatalogEntry[]): Ca
 			...(wattsBasis ? { wattsBasis } : {}),
 			...(item.diagonalInch ? { diagonalInch: item.diagonalInch } : {}),
 			...(measured ? {} : { dimsBasis: 'estimate' as const }),
-			// 검색어에 "쇼핑몰"이 걸리도록 별칭을 답니다.
-			keywords: ['쇼핑몰', 'My-First-Gear'],
+			// 검색어에 "쇼핑몰"이 걸리도록 별칭을 답니다. 플레이스테이션 제품은 V 모델처럼 "플스"로도 찾힙니다.
+			keywords: ['쇼핑몰', 'My-First-Gear', ...(/PlayStation/i.test(item.name) ? ['플스'] : [])],
 			shop: {
 				slug: item.id,
 				price: item.price,
