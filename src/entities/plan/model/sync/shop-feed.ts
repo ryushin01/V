@@ -720,6 +720,638 @@ export const SHOP_FEED: ShopFeed = {
 			"brand": "Moog",
 			"category": "instrument",
 			"price": 12900000
+		},
+		{
+			"id": "asus-zenscreen-mb16acv",
+			"name": "ASUS ZenScreen MB16ACV",
+			"brand": "ASUS",
+			"category": "monitor",
+			"price": 259000,
+			"widthCm": 36,
+			"depthCm": 12,
+			"diagonalInch": 15.6,
+			"aspect": "16:9"
+		},
+		{
+			"id": "asus-rog-strix-xg17ahpe",
+			"name": "ASUS ROG Strix XG17AHPE",
+			"brand": "ASUS",
+			"category": "monitor",
+			"price": 589000,
+			"widthCm": 40,
+			"depthCm": 12,
+			"diagonalInch": 17.3,
+			"aspect": "16:9"
+		},
+		{
+			"id": "samsung-odyssey-oled-g6-g60sf",
+			"name": "삼성 오디세이 OLED G6 (G60SF)",
+			"brand": "Samsung",
+			"category": "monitor",
+			"price": 1290000,
+			"diagonalInch": 27,
+			"aspect": "16:9"
+		},
+		{
+			"id": "asus-rog-strix-xg16ahpe",
+			"name": "ASUS ROG Strix XG16AHPE",
+			"brand": "ASUS",
+			"category": "monitor",
+			"price": 449000,
+			"widthCm": 36,
+			"depthCm": 12,
+			"diagonalInch": 15.6,
+			"aspect": "16:9"
+		},
+		{
+			"id": "dell-pro-14-plus-p1425",
+			"name": "Dell Pro 14 Plus 포터블 모니터 (P1425)",
+			"brand": "Dell",
+			"category": "monitor",
+			"price": 449000,
+			"widthCm": 32,
+			"depthCm": 12,
+			"diagonalInch": 14
+		},
+		{
+			"id": "asus-proart-pa148ctv",
+			"name": "ASUS ProArt PA148CTV",
+			"brand": "ASUS",
+			"category": "monitor",
+			"price": 499000,
+			"widthCm": 33,
+			"depthCm": 12,
+			"diagonalInch": 14,
+			"aspect": "16:9"
+		},
+		{
+			"id": "asus-zenscreen-oled-mq16ahe",
+			"name": "ASUS ZenScreen OLED MQ16AHE",
+			"brand": "ASUS",
+			"category": "monitor",
+			"price": 429000,
+			"widthCm": 36,
+			"depthCm": 12,
+			"diagonalInch": 15.6,
+			"aspect": "16:9"
+		},
+		{
+			"id": "lenovo-thinkvision-m14t-gen-2",
+			"name": "레노버 ThinkVision M14t Gen 2",
+			"brand": "Lenovo",
+			"category": "monitor",
+			"price": 549000,
+			"widthCm": 32,
+			"depthCm": 15,
+			"diagonalInch": 14
+		},
+		{
+			"id": "arzopa-z1fc",
+			"name": "ARZOPA Z1FC",
+			"brand": "ARZOPA",
+			"category": "monitor",
+			"price": 189000,
+			"widthCm": 37,
+			"depthCm": 12,
+			"diagonalInch": 16.1,
+			"aspect": "16:9"
+		},
+		{
+			"id": "hansung-tfx156t-dex",
+			"name": "한성컴퓨터 TFX156T DEX 포터블 HDR 멀티터치",
+			"brand": "Hansung",
+			"category": "monitor",
+			"price": 219000,
+			"widthCm": 36,
+			"depthCm": 12,
+			"diagonalInch": 15.6,
+			"aspect": "16:9"
+		},
+		{
+			"id": "corsair-xeneon-edge",
+			"name": "커세어 XENEON EDGE 14.5인치 터치스크린",
+			"brand": "Corsair",
+			"category": "monitor",
+			"price": 379000,
+			"widthCm": 36,
+			"depthCm": 10,
+			"diagonalInch": 14.5,
+			"aspect": "32:9"
+		},
+		{
+			"id": "lian-li-lancool-217",
+			"name": "리안리 LANCOOL 217",
+			"brand": "Lian Li",
+			"category": "case",
+			"price": 169000
+		},
+		{
+			"id": "fractal-design-north-xl",
+			"name": "프랙탈 디자인 North XL",
+			"brand": "Fractal Design",
+			"category": "case",
+			"price": 259000
+		},
+		{
+			"id": "lian-li-a3-matx",
+			"name": "리안리 A3-mATX",
+			"brand": "Lian Li",
+			"category": "case",
+			"price": 99000
+		},
+		{
+			"id": "wooting-80he",
+			"name": "우팅 80HE",
+			"brand": "Wooting",
+			"category": "keyboard",
+			"price": 329000,
+			"layout": "80% (F열 포함)"
+		},
+		{
+			"id": "keychron-q1-he",
+			"name": "키크론 Q1 HE",
+			"brand": "Keychron",
+			"category": "keyboard",
+			"price": 349000,
+			"layout": "75%"
+		},
+		{
+			"id": "steelseries-apex-pro-tkl-gen-3",
+			"name": "스틸시리즈 Apex Pro TKL Gen 3",
+			"brand": "SteelSeries",
+			"category": "keyboard",
+			"price": 339000,
+			"layout": "텐키리스"
+		},
+		{
+			"id": "razer-huntsman-v3-pro-tkl",
+			"name": "레이저 헌츠맨 V3 Pro 텐키리스",
+			"brand": "Razer",
+			"category": "keyboard",
+			"price": 349000,
+			"layout": "텐키리스"
+		},
+		{
+			"id": "logitech-g915-x-tkl",
+			"name": "로지텍 G915 X LIGHTSPEED TKL",
+			"brand": "Logitech",
+			"category": "keyboard",
+			"price": 329000,
+			"layout": "텐키리스"
+		},
+		{
+			"id": "razer-viper-v3-pro",
+			"name": "레이저 바이퍼 V3 Pro",
+			"brand": "Razer",
+			"category": "mouse",
+			"price": 249000
+		},
+		{
+			"id": "logitech-g-pro-x-superlight-2c",
+			"name": "로지텍 G PRO X SUPERLIGHT 2c",
+			"brand": "Logitech",
+			"category": "mouse",
+			"price": 219000
+		},
+		{
+			"id": "razer-deathadder-v4-pro",
+			"name": "레이저 데스애더 V4 Pro",
+			"brand": "Razer",
+			"category": "mouse",
+			"price": 259000
+		},
+		{
+			"id": "logitech-mx-master-4",
+			"name": "로지텍 MX Master 4",
+			"brand": "Logitech",
+			"category": "mouse",
+			"price": 179000
+		},
+		{
+			"id": "apple-macbook-pro-14-m5",
+			"name": "맥북 프로 14 (M5)",
+			"brand": "Apple",
+			"category": "laptop",
+			"price": 2390000
+		},
+		{
+			"id": "asus-rog-zephyrus-g14-2025",
+			"name": "ASUS ROG 제피러스 G14 (2025)",
+			"brand": "ASUS",
+			"category": "laptop",
+			"price": 2990000
+		},
+		{
+			"id": "samsung-galaxy-book5-pro-14",
+			"name": "삼성 갤럭시 북5 프로 14",
+			"brand": "Samsung",
+			"category": "laptop",
+			"price": 2190000
+		},
+		{
+			"id": "asus-rog-xbox-ally-x",
+			"name": "ASUS ROG Xbox Ally X",
+			"brand": "ASUS",
+			"category": "console",
+			"price": 1290000
+		},
+		{
+			"id": "lenovo-legion-go-2",
+			"name": "레노버 리전 고 2",
+			"brand": "Lenovo",
+			"category": "console",
+			"price": 1390000
+		},
+		{
+			"id": "sony-playstation-portal",
+			"name": "소니 PlayStation Portal 리모트 플레이어",
+			"brand": "Sony",
+			"category": "console",
+			"price": 299000
+		},
+		{
+			"id": "fiio-m23",
+			"name": "FiiO M23",
+			"brand": "FiiO",
+			"category": "dap",
+			"price": 899000
+		},
+		{
+			"id": "fiio-jm21",
+			"name": "FiiO JM21",
+			"brand": "FiiO",
+			"category": "dap",
+			"price": 269000
+		},
+		{
+			"id": "ibasso-dx180",
+			"name": "아이바소 DX180",
+			"brand": "iBasso",
+			"category": "dap",
+			"price": 749000
+		},
+		{
+			"id": "sony-wf-1000xm6",
+			"name": "소니 WF-1000XM6",
+			"brand": "Sony",
+			"category": "earphone",
+			"price": 419000
+		},
+		{
+			"id": "samsung-galaxy-buds3-pro",
+			"name": "삼성 갤럭시 버즈3 프로",
+			"brand": "Samsung",
+			"category": "earphone",
+			"price": 319000
+		},
+		{
+			"id": "apple-airpods-pro-3",
+			"name": "애플 에어팟 프로 3",
+			"brand": "Apple",
+			"category": "earphone",
+			"price": 369000
+		},
+		{
+			"id": "sennheiser-momentum-true-wireless-4",
+			"name": "젠하이저 MOMENTUM True Wireless 4",
+			"brand": "Sennheiser",
+			"category": "earphone",
+			"price": 399000
+		},
+		{
+			"id": "sennheiser-hdb-630",
+			"name": "젠하이저 HDB 630",
+			"brand": "Sennheiser",
+			"category": "headphone",
+			"price": 699000
+		},
+		{
+			"id": "sennheiser-hd-660s2",
+			"name": "젠하이저 HD 660S2",
+			"brand": "Sennheiser",
+			"category": "headphone",
+			"price": 699000
+		},
+		{
+			"id": "apple-airpods-max-usb-c",
+			"name": "애플 에어팟 맥스 (USB-C)",
+			"brand": "Apple",
+			"category": "headphone",
+			"price": 769000
+		},
+		{
+			"id": "bose-quietcomfort-ultra-headphones-2nd-gen",
+			"name": "보스 QuietComfort Ultra 헤드폰 (2세대)",
+			"brand": "Bose",
+			"category": "headphone",
+			"price": 599000
+		},
+		{
+			"id": "kef-lsx-ii-lt",
+			"name": "KEF LSX II LT 무선 스피커",
+			"brand": "KEF",
+			"category": "speaker",
+			"price": 1390000,
+			"widthCm": 16,
+			"depthCm": 18
+		},
+		{
+			"id": "kef-ls50-wireless-ii",
+			"name": "KEF LS50 Wireless II",
+			"brand": "KEF",
+			"category": "speaker",
+			"price": 3990000,
+			"widthCm": 20,
+			"depthCm": 31
+		},
+		{
+			"id": "edifier-mr5",
+			"name": "에디파이어 MR5",
+			"brand": "Edifier",
+			"category": "speaker",
+			"price": 289000,
+			"widthCm": 17,
+			"depthCm": 22
+		},
+		{
+			"id": "sonos-era-100",
+			"name": "소노스 Era 100",
+			"brand": "Sonos",
+			"category": "speaker",
+			"price": 399000,
+			"widthCm": 12,
+			"depthCm": 13
+		},
+		{
+			"id": "shure-mv6",
+			"name": "슈어 MV6",
+			"brand": "Shure",
+			"category": "microphone",
+			"price": 229000
+		},
+		{
+			"id": "rode-nt-usb-plus",
+			"name": "로데 NT-USB+",
+			"brand": "RODE",
+			"category": "microphone",
+			"price": 259000
+		},
+		{
+			"id": "elgato-wave-neo",
+			"name": "엘가토 Wave Neo",
+			"brand": "Elgato",
+			"category": "microphone",
+			"price": 129000
+		},
+		{
+			"id": "rode-podmic-usb",
+			"name": "로데 PodMic USB",
+			"brand": "RODE",
+			"category": "microphone",
+			"price": 269000
+		},
+		{
+			"id": "herman-miller-embody",
+			"name": "허먼밀러 엠바디",
+			"brand": "Herman Miller",
+			"category": "chair",
+			"price": 3190000,
+			"widthCm": 71,
+			"depthCm": 66
+		},
+		{
+			"id": "steelcase-leap-v2",
+			"name": "스틸케이스 립 V2",
+			"brand": "Steelcase",
+			"category": "chair",
+			"price": 2190000,
+			"widthCm": 68,
+			"depthCm": 64
+		},
+		{
+			"id": "steelcase-gesture",
+			"name": "스틸케이스 제스처",
+			"brand": "Steelcase",
+			"category": "chair",
+			"price": 2590000,
+			"widthCm": 70,
+			"depthCm": 66
+		},
+		{
+			"id": "flexispot-e7-pro",
+			"name": "플렉시스팟 E7 Pro 모션데스크",
+			"brand": "FlexiSpot",
+			"category": "desk",
+			"price": 699000,
+			"widthCm": 160,
+			"depthCm": 75
+		},
+		{
+			"id": "uplift-v2-standing-desk",
+			"name": "UPLIFT V2 모션데스크",
+			"brand": "UPLIFT",
+			"category": "desk",
+			"price": 1190000,
+			"widthCm": 180,
+			"depthCm": 80
+		},
+		{
+			"id": "ikea-mittzon-sit-stand-desk",
+			"name": "이케아 MITTZON 높이조절 책상",
+			"brand": "IKEA",
+			"category": "desk",
+			"price": 459000,
+			"widthCm": 140,
+			"depthCm": 80
+		},
+		{
+			"id": "humanscale-m8-1",
+			"name": "휴먼스케일 M8.1 모니터암",
+			"brand": "Humanscale",
+			"category": "monitor-arm",
+			"price": 699000
+		},
+		{
+			"id": "north-bayou-f80",
+			"name": "노스바유 F80 모니터암",
+			"brand": "North Bayou",
+			"category": "monitor-arm",
+			"price": 49000
+		},
+		{
+			"id": "ergotron-lx-dual-stacking-arm",
+			"name": "에르고트론 LX 듀얼 스태킹 모니터암",
+			"brand": "Ergotron",
+			"category": "monitor-arm",
+			"price": 549000
+		},
+		{
+			"id": "benq-screenbar-pro",
+			"name": "벤큐 스크린바 프로",
+			"brand": "BenQ",
+			"category": "lighting",
+			"price": 249000
+		},
+		{
+			"id": "elgato-key-light-air",
+			"name": "엘가토 Key Light Air",
+			"brand": "Elgato",
+			"category": "lighting",
+			"price": 229000
+		},
+		{
+			"id": "govee-floor-lamp-2",
+			"name": "Govee 플로어 램프 2",
+			"brand": "Govee",
+			"category": "lighting",
+			"price": 229000
+		},
+		{
+			"id": "yamaha-p-225",
+			"name": "야마하 P-225 디지털 피아노",
+			"brand": "Yamaha",
+			"category": "instrument",
+			"price": 899000
+		},
+		{
+			"id": "korg-minilogue-xd",
+			"name": "코르그 minilogue xd",
+			"brand": "KORG",
+			"category": "instrument",
+			"price": 849000
+		},
+		{
+			"id": "teenage-engineering-op-1-field",
+			"name": "틴에이지 엔지니어링 OP-1 field",
+			"brand": "teenage engineering",
+			"category": "instrument",
+			"price": 3290000
+		},
+		{
+			"id": "arturia-keylab-61-mk3",
+			"name": "아투리아 KeyLab 61 mk3",
+			"brand": "Arturia",
+			"category": "instrument",
+			"price": 659000
+		},
+		{
+			"id": "apple-mac-mini-m4-pro",
+			"name": "애플 맥 미니 (M4 Pro)",
+			"brand": "Apple",
+			"category": "desktop",
+			"price": 2090000,
+			"widthCm": 13,
+			"depthCm": 13
+		},
+		{
+			"id": "framework-desktop",
+			"name": "프레임워크 데스크톱",
+			"brand": "Framework",
+			"category": "desktop",
+			"price": 2990000,
+			"widthCm": 10,
+			"depthCm": 23
+		},
+		{
+			"id": "asus-rog-nuc-2025",
+			"name": "ASUS ROG NUC (2025)",
+			"brand": "ASUS",
+			"category": "desktop",
+			"price": 3490000,
+			"widthCm": 28,
+			"depthCm": 19
+		},
+		{
+			"id": "topping-dx5-ii",
+			"name": "토핑 DX5 II",
+			"brand": "Topping",
+			"category": "amp-dac",
+			"price": 599000
+		},
+		{
+			"id": "fiio-k11",
+			"name": "FiiO K11",
+			"brand": "FiiO",
+			"category": "amp-dac",
+			"price": 229000
+		},
+		{
+			"id": "chord-mojo-2",
+			"name": "코드 Mojo 2",
+			"brand": "Chord Electronics",
+			"category": "amp-dac",
+			"price": 890000
+		},
+		{
+			"id": "apple-ipad-pro-13-m5",
+			"name": "애플 아이패드 프로 13 (M5)",
+			"brand": "Apple",
+			"category": "electronics",
+			"price": 2290000
+		},
+		{
+			"id": "samsung-galaxy-tab-s11-ultra",
+			"name": "삼성 갤럭시 탭 S11 울트라",
+			"brand": "Samsung",
+			"category": "electronics",
+			"price": 1890000
+		},
+		{
+			"id": "lg-oled-evo-c5-65",
+			"name": "LG 올레드 evo C5 65인치 (OLED65C5)",
+			"brand": "LG",
+			"category": "electronics",
+			"price": 3290000,
+			"widthCm": 145,
+			"depthCm": 23
+		},
+		{
+			"id": "grovemade-desk-shelf-system",
+			"name": "그로브메이드 데스크 선반 시스템",
+			"brand": "Grovemade",
+			"category": "furniture",
+			"price": 590000,
+			"widthCm": 89,
+			"depthCm": 24
+		},
+		{
+			"id": "ikea-alex-drawer-unit",
+			"name": "이케아 ALEX 서랍 유닛",
+			"brand": "IKEA",
+			"category": "furniture",
+			"price": 129000,
+			"widthCm": 36,
+			"depthCm": 58
+		},
+		{
+			"id": "ikea-kallax-shelf-2x4",
+			"name": "이케아 KALLAX 선반 (2×4)",
+			"brand": "IKEA",
+			"category": "furniture",
+			"price": 119000,
+			"widthCm": 77,
+			"depthCm": 39
+		},
+		{
+			"id": "elgato-stream-deck-mk-2",
+			"name": "엘가토 Stream Deck MK.2",
+			"brand": "Elgato",
+			"category": "desk-accessory",
+			"price": 229000
+		},
+		{
+			"id": "logitech-mx-creative-console",
+			"name": "로지텍 MX Creative Console",
+			"brand": "Logitech",
+			"category": "desk-accessory",
+			"price": 299000
+		},
+		{
+			"id": "grovemade-wool-felt-desk-pad",
+			"name": "그로브메이드 울 펠트 데스크 패드",
+			"brand": "Grovemade",
+			"category": "desk-accessory",
+			"price": 129000
 		}
 	]
 };
