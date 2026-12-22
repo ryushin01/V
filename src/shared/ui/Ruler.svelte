@@ -83,11 +83,7 @@
 
 <!-- 눈금은 시각 표현입니다. 같은 정보는 숫자 입력과 aria-live 안내, 이동 버튼으로 제공합니다. -->
 <div
-	class="ruler"
-	class:x={axis === 'x'}
-	class:y={axis === 'y'}
-	class:pannable={!!onpan}
-	class:bare
+	class={['ruler', { x: axis === 'x', y: axis === 'y', pannable: !!onpan, bare }]}
 	aria-hidden="true"
 	data-testid={`ruler-${axis}`}
 	onpointerdown={handlePointerDown}

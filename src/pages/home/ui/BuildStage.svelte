@@ -90,8 +90,7 @@
 <section
 	bind:this={section}
 	id="build"
-	class="build"
-	class:static={reduced}
+	class={['build', { static: reduced }]}
 	aria-labelledby="build-heading"
 	data-section="과정"
 >
@@ -105,14 +104,13 @@
 			<ol>
 				{#each STEPS as [title, body], index (title)}
 					<li
-						class:active={index === step}
-						class:done={index < step}
+						class={{ active: index === step, done: index < step }}
 						aria-current={index === step ? 'step' : undefined}
 					>
 						<span class="measure">0{index + 1}</span>
 						<div>
 							<h3 class="display-4">{title}</h3>
-							<p class:collapsed={index !== step && !reduced}>{body}</p>
+							<p class={{ collapsed: index !== step && !reduced }}>{body}</p>
 						</div>
 					</li>
 				{/each}
@@ -120,13 +118,13 @@
 		</div>
 
 		<div class="board" bind:clientWidth={sceneWidth}>
-			<!-- 도면: 격자 → 방 → (첫 단계에는 벽 그리기 선) → 전원 선 → 물건 → X-ray 순서로 겹치고, 각 층은 해당 단계에 도달하면 나타납니다(class:on). -->
+			<!-- 도면: 격자 → 방 → (첫 단계에는 벽 그리기 선) → 전원 선 → 물건 → X-ray 순서로 겹치고, 각 층은 해당 단계에 도달하면 나타납니다(`on` 클래스). -->
 			<svg
 				viewBox={`${-MARGIN} ${-MARGIN} ${plan.room.width + MARGIN * 2} ${plan.room.depth + MARGIN * 2}`}
 				role="img"
 				aria-label="벽에서 시작해 문, 가구, 전자기기, 의자, 전원 순서로 완성되는 방의 평면도"
 			>
-				<g class="layer" class:on={step >= 2}>
+				<g class={['layer', { on: step >= 2 }]}>
 					{#each gridLines.x as x (x)}
 						<line class="grid" {x} x1={x} x2={x} y1="0" y2={plan.room.depth} />
 					{/each}
@@ -134,7 +132,7 @@
 						<line class="grid" x1="0" x2={plan.room.width} y1={y} y2={y} />
 					{/each}
 				</g>
-				<g class="layer" class:on={step >= 1}><RoomOutline room={plan.room} /></g>
+				<g class={['layer', { on: step >= 1 }]}><RoomOutline room={plan.room} /></g>
 				{#if step === 0}
 					<rect
 						class="draw"
@@ -145,23 +143,23 @@
 						stroke-dashoffset={1 - wallDraw}
 					/>
 				{/if}
-				<g class="layer" class:on={step >= 6}>
+				<g class={['layer', { on: step >= 6 }]}>
 					{#each analysis.connections as connection (`${connection.fromId}-${connection.toId}`)}
-						{@const from = byId.get(connection.fromId)}
-						{@const to = byId.get(connection.toId)}
+						{const from = $derived(byId.get(connection.fromId))}
+						{const to = $derived(byId.get(connection.toId))}
 						{#if from && to}
 							<line class="cable" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
 						{/if}
 					{/each}
 				</g>
 				{#each pieces as { item, entry, appearsAt } (item.id)}
-					<g class="layer" class:on={step >= appearsAt}>
+					<g class={['layer', { on: step >= appearsAt }]}>
 						<g transform={`translate(${item.x} ${item.y}) rotate(${item.rotation})`}>
 							<ItemGlyph {entry} />
 						</g>
 					</g>
 				{/each}
-				<g class="layer" class:on={step >= LAST}>
+				<g class={['layer', { on: step >= LAST }]}>
 					<XrayOverlay
 						room={plan.room}
 						items={plan.items}
@@ -171,7 +169,7 @@
 				</g>
 			</svg>
 			<!-- 마지막 단계에서 점검 결과 요약을 보여 줍니다. -->
-			<p class="result measure" class:on={step >= LAST}>
+			<p class={['result measure', { on: step >= LAST }]}>
 				오류 {analysis.errorCount}건 · 주의 {analysis.warningCount}건 · {analysis.power.totalWatts.toLocaleString(
 					'ko-KR'
 				)}W

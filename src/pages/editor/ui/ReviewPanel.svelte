@@ -53,7 +53,7 @@
 	{:else}
 		<ul>
 			{#each analysis.findings as finding (finding.id)}
-				{@const severity = SEVERITY[finding.severity]}
+				{const severity = $derived(SEVERITY[finding.severity])}
 				<li class={finding.severity}>
 					<button
 						type="button"

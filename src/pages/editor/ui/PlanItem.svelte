@@ -57,9 +57,7 @@
 
 <!-- 물건 전체를 하나의 버튼(role=button)으로 노출해 키보드 초점과 스크린리더 설명을 줍니다. 좌표는 물건 중심 기준으로 옮기고 돌립니다. -->
 <g
-	class="item"
-	class:selected
-	class:warned
+	class={['item', { selected, warned }]}
 	transform={`translate(${item.x} ${item.y}) rotate(${item.rotation})`}
 	role="button"
 	tabindex="0"
