@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.7.1 - 2026-12-22
+
+Dependabot #77의 의존성 부·수 버전 올림 12건 가운데 11건을 ryushin01 커밋으로 다시 만들었습니다(주 버전 올림 없음).
+
+- 런타임: `@sentry/browser` 11.28.0
+- 개발: `svelte` 5.61.1, `@sveltejs/kit` 3.5.3, `vite` 8.4.4, `@playwright/test` 1.66.1, `@lhci/cli` 0.18.0, `svelte-check` 4.8.1, `eslint` 10.17.0, `typescript-eslint` 8.76.0, `jsdom` 31.3.0, `prettier` 3.10.3
+- 변경: PostCSS 8.5.35부터 스토리북 틀(`FloorPlanFrame.svelte`)의 인라인 `style` 속성을 CSS 린트가 오류로 보아 클래스로 옮김(화면은 그대로)
+- 보류: `prettier-plugin-svelte` 4.2.0. 버튼 안 글자를 감싸던 `>` 붙임 서식을 풀어 글자 앞뒤에 공백이 생기므로(화면 간격이 달라질 수 있음) 4.1.x에 둠
+
 ## 1.7.0 - 2026-12-22
 
 My First Gear 1.16.0의 신상품을 받아 쇼핑몰 제품이 88개에서 167개가 되었고, 포터블·보조 모니터를 맞는 크기와 전력으로 놓습니다.
