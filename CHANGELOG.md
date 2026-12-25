@@ -2,7 +2,7 @@
 
 ## 1.7.3 - 2026-12-25
 
-Dependabot #86의 하위 의존성 수 버전 올림을 ryushin01 커밋으로 다시 만들었습니다. 화면과 기능은 그대로입니다.
+Dependabot #86의 하위 의존성 부 버전 올림을 ryushin01 커밋으로 다시 만들었습니다. 화면과 기능은 그대로입니다.
 
 - 개발: `postcss-selector-parser` 7.1.7 → 7.2.1. ESLint의 Svelte 파서(`svelte-eslint-parser`)가 쓰는 것으로, 선언 범위 안이라 잠금 파일만 바뀌고 Stylelint가 쓰던 7.2.1 하나로 합쳐짐(`cssesc`는 잠금 파일에서 빠짐)
 
