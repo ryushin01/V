@@ -46,11 +46,11 @@ pnpm dev   # http://localhost:5173
 | `pnpm size`                         | 전체 JS 135 kB, CSS 42 kB(gzip) 예산(`.size-limit.json`)              |
 | `pnpm lhci`                         | 성능 90·접근성 100·권장 95·SEO 90 등(`lighthouserc.json`)             |
 
-- `pnpm check` 묶음: `static`(`format:check`·`lint`·`lint:css`·`lint:fsd`·`typecheck`·`test:coverage`) → `build`(`build`·`build-storybook`) → `e2e`(`test:e2e`) → `perf`(`size`·`lhci`). CI(`.github/workflows/ci.yml`, PR·main 푸시, 문서만 바뀌면 건너뜀)는 같은 묶음을 잡으로 나눠 부르고(static·build 병렬, build 결과물을 e2e 2개·perf가 다시 씀), 커버리지 표를 잡 요약에 쓰며 실패할 때만 리포트·차이 이미지를 7일 보관합니다.
-- 커버리지(`vite.config.ts`의 `coverage.thresholds`): 전체는 도입 때 값 아래로 못 내려가고, 로직 계층(`entities/plan`의 analysis·serialize·guards·backup, api의 share-link·plans-db·plan-sync)은 파일마다 80% 이상. 시각 회귀 기준 이미지(`e2e/**/*-snapshots`)는 Linux에서만 비교하며 화면을 바꾸면 `pnpm test:visual:update`(홈 폴더 아래 저장소, Docker 필요)로 다시 만듭니다.
-- 오프라인 검사: `e2e/offline.spec.ts`는 localhost 밖 요청을 모두 막은 채 모든 화면·주요 상태(편집·카탈로그·X-ray·그림 저장·공유·축척·백업)를 처음 방문과 서비스 워커 저장 뒤 다시 방문 두 경우로 둘러보며 내용·axe·글꼴·바깥 요청 0건을 보고, `e2e/app.spec.ts`는 서비스 워커 저장 뒤 오프라인(`setOffline`)을 봅니다. 실행 중 바깥 API·CDN을 새로 부르지 않습니다(쇼핑몰 피드는 `gear-sync`만, 자세한 것은 `docs/DEVELOPMENT.md`).
+- `pnpm check` 묶음: `static`(`format:check`·`lint`·`lint:css`·`lint:fsd`·`typecheck`·`test:coverage`) → `build`(`build`·`build-storybook`) → `e2e`(`test:e2e`) → `perf`(`size`·`lhci`). CI(`.github/workflows/ci.yml`, PR마다 돌고 main 병합 뒤에는 다시 돌지 않음, 문서만 바뀌면 검사 잡을 건너뛰고 `check` 통과)는 같은 묶음을 잡으로 나눠 부르고(static·build 병렬, build 결과물을 e2e 2개·perf가 다시 씀), 커버리지 표를 잡 요약에 쓰며 실패할 때만 리포트·차이 이미지를 7일 보관합니다.
+- 커버리지(`vite.config.ts`의 `coverage.thresholds`): 전체는 도입 때 값 아래로 못 내려가고, 로직 계층(`entities/plan`의 analysis·serialize·guards·backup, api의 share-link·plans-db·plan-sync)은 파일마다 80% 이상. 시각 회귀 기준 이미지(`e2e/**/*-snapshots`)는 Linux에서만 비교하며 화면을 바꾸면 `pnpm test:visual:update`(홈 폴더 아래 저장소, Docker 필요)로 다시 만듭니다([개발 가이드의 CI](docs/DEVELOPMENT.md#ci)).
+- 오프라인 검사: `e2e/offline.spec.ts`가 localhost 밖 요청을 모두 막고 모든 화면·주요 상태를 처음 방문과 서비스 워커 저장 뒤 다시 방문으로 둘러보며 내용·axe·글꼴·바깥 요청 0건을 봅니다([둘러보는 곳](docs/DEVELOPMENT.md#오프라인과-설치-pwa)). 실행 중 바깥 API·CDN을 새로 부르지 않습니다(쇼핑몰 피드는 `gear-sync`만).
 - 커밋 때 husky가 lint-staged로 바뀐 파일에만 ESLint·Stylelint(`--fix`)와 Prettier를 돌립니다(`prepare`가 설치, CI에서는 실패해도 넘어감). 그래도 PR 전에 위 검사를 직접 돌립니다. CI·배포·릴리스 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
-- **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 도구: 단위·컴포넌트는 Vitest + Testing Library(`@testing-library/svelte`·`user-event`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook addon-a11y). 스토리는 `e2e/storybook/stories.spec.ts`가 하나씩 열어 axe 위반이 있으면 실패하고 시각 비교도 합니다. `e2e/a11y.spec.ts`는 키보드 배치·룰러 십자선·거리 재기·대화상자·좁은 화면 상태를, `e2e/perf.spec.ts`는 물건 300개 방에서 프레임·INP를 봅니다.
+- **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 단위·컴포넌트는 Vitest + Testing Library(`@testing-library/svelte`·`user-event`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook addon-a11y)입니다. 스토리는 `e2e/storybook/stories.spec.ts`가 하나씩 열어 axe 위반이 있으면 실패하고 시각 비교도 하며, `e2e/a11y.spec.ts`(키보드·대화상자·좁은 화면)와 `e2e/perf.spec.ts`(물건 300개 방의 프레임·INP)의 범위는 개발 가이드의 CI 절에 있습니다.
 
 ## 5. 코드 스타일
 
@@ -83,9 +83,9 @@ pnpm dev   # http://localhost:5173
 - 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`(`/plans/*` → `spa.html`)에 둡니다. `/shared`는 `shared.html`이, 없는 주소는 `404.html`이 그대로 나갑니다.
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 금액은 가상 데이터입니다.
 - `gear-sync.yml`: 매일 03:50(KST) My-First-Gear 쇼핑몰 피드(`/feed/gear.json`)를 받아 없는 제품을 카탈로그에 들이고, 바뀌면 `pnpm fonts`·`typecheck`·`test` 뒤 `sync/shop-feed`에 커밋하고 CI 전체(`ci.yml`)를 통과하면 main에 올립니다(→ 운영 배포).
-- 배포 뒤 운영 주소·공유·편집 화면이 200인지 확인합니다.
+- 배포 워크플로의 마지막 단계가 운영 빌드 버전과 첫 화면·편집·공유(200)·없는 주소(404)를 자동으로 확인합니다. 손으로 올렸으면 같은 주소를 직접 확인합니다.
 - 릴리스: 병합 뒤 태그 `vX.Y.Z`, 제목 `vX.Y.Z`, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`.
-- 보관함 계획 문서: `~/Documents/Obsidian Vault/V v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
+- 보관함 계획 문서: `~/Documents/Obsidian Vault/01_Projects/V/V v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 프로젝트 표(내용·기술·확인 칸)를 고칩니다. 버전 숫자는 Actions가 자동으로 고칩니다.
 
 ## 8. 보안·주의사항
