@@ -26,6 +26,7 @@
 
 - 운영 주소의 첫 화면, `/plans/<id>`(편집), `/shared`(공유), 없는 주소(404 상태의 오류 화면)가 기대대로인지 확인합니다.
 - 배포가 READY인지 병합 커밋 기준으로 확인합니다(`gh run list -w deploy.yml`, Cloudflare Pages 배포 목록).
+- 배포 워크플로의 마지막 단계 **운영 주소 확인**이 방금 올린 빌드 버전(`/_app/version.json`)이 운영에 나가는지와 첫 화면·`/plans/<id>`·`/shared`·`manifest.webmanifest`·`service-worker.js`(200), 없는 주소(404)를 자동으로 봅니다. 어긋나면 워크플로가 실패하므로 [되돌리기](#되돌리기)를 따릅니다.
 
 ## 되돌리기
 

@@ -39,3 +39,27 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 워크플로 성공이 곧 운영 정상은 아니므로, 방금 올린 빌드가 실제로 나가는지와 핵심 주소 응답을 봅니다.
+      - name: 운영 주소 확인
+        env:
+          BASE: https://v-ryushin01.pages.dev
+        run: |
+          want=$(cat build/_app/version.json)
+          # 새 배포가 운영 주소에 반영될 때까지 잠깐 걸릴 수 있어 2분까지 다시 봅니다.
+          for i in $(seq 1 12); do
+            got=$(curl -fsS "$BASE/_app/version.json?t=$i" || true)
+            [ "$got" = "$want" ] && break
+            sleep 10
+          done
+          if [ "$got" != "$want" ]; then
+            echo "운영 빌드 버전이 방금 올린 것과 다릅니다(기대 $want, 실제 $got)."; exit 1
+          fi
+          fail=0
+          # 첫 화면·편집(SPA 껍데기)·공유·설치 정보·서비스 워커는 200, 없는 주소는 404여야 합니다.
+          for item in "/ 200" "/plans/smoke 200" "/shared 200" "/manifest.webmanifest 200" "/service-worker.js 200" "/smoke-not-found 404"; do
+            set -- $item
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$1")
+            echo "$1 → $code (기대 $2)"
+            [ "$code" = "$2" ] || fail=1
+          done
+          exit $fail
