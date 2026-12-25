@@ -4,11 +4,11 @@
 
 ## 환경
 
-| 환경     | 주소                                                                     | 배포 방식                                                                                  |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| 운영     | https://v-ryushin01.pages.dev/                                           | Cloudflare Pages 프로젝트 `v-ryushin01`, 정적 결과물 `build/`. `main`만 배포(`deploy.yml`) |
-| 미리보기 | 없음                                                                     | PR 미리보기는 없음(배포 워크플로가 `main`에서만 돎)                                        |
-| 로컬     | http://localhost:5173(`pnpm dev`), http://localhost:4173(`pnpm preview`) | -                                                                                          |
+| 환경     | 주소                                                                     | 배포 방식                                                                                                                    |
+| -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 운영     | https://v-ryushin01.pages.dev/                                           | Cloudflare Pages 프로젝트 `v-ryushin01`, 정적 결과물 `build/`. `main`만 배포(`deploy.yml`)                                   |
+| 미리보기 | 없음                                                                     | PR에서는 CI 검사만 돎. 꼭 필요하면 이 Mac에서 `npx wrangler pages deploy build --project-name v-ryushin01 --branch <브랜치>` |
+| 로컬     | http://localhost:5173(`pnpm dev`), http://localhost:4173(`pnpm preview`) | -                                                                                                                            |
 
 - 빌드는 `pnpm build`(`vite build && cp build/spa.html build/404.html`), 결과 폴더는 `build/`입니다. 응답 헤더는 `static/_headers`, 주소 규칙은 `static/_redirects`입니다.
 - 환경 변수는 `VITE_SENTRY_DSN`(선택, 공개돼도 되는 값)뿐입니다. 비밀값은 없습니다.
@@ -32,4 +32,4 @@
 
 1. Cloudflare 대시보드(Workers & Pages → `v-ryushin01` → Deployments)에서 직전 정상 배포를 Rollback으로 되돌립니다.
 2. 코드로 되돌릴 때는 문제 커밋을 `git revert`한 PR을 만들어 병합합니다. 새 병합이 새 배포를 만듭니다.
-3. 한도(하루 100회)에 막혀 배포가 안 되면 그날은 병합·릴리스까지만 하고 다음 날 운영에 반영합니다.
+3. Actions가 막혀 배포 워크플로가 돌지 않으면 이 Mac에서 손으로 올립니다([환경](#환경)의 명령).

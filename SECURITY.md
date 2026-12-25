@@ -13,7 +13,7 @@ V는 서버·로그인이 없고 배치도를 사용자 브라우저(IndexedDB)�
 
 - 비밀값과 `.env`(`.env.local` 포함)는 커밋하지 않습니다.
 - 환경 변수는 `VITE_SENTRY_DSN`(공개돼도 되는 수집 주소, 있을 때만 Sentry)뿐입니다. 비밀값을 `VITE_*` 변수에 넣지 않습니다(클라이언트 번들에 들어갑니다).
-- 쇼핑몰 피드 동기화(`gear-sync.yml`)는 공개 주소를 읽으므로 비밀값이 없고, 워크플로 권한은 `contents: write`뿐입니다.
+- 쇼핑몰 피드 동기화(`gear-sync.yml`)는 공개 주소를 읽으므로 비밀값이 없고, 워크플로 권한은 `contents: write`와 `statuses: write`(필수 검사 `check` 상태 남기기)뿐입니다.
 
 ## 입력 검사
 

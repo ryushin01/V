@@ -78,11 +78,11 @@ Feature-Sliced Design v2.1을 따르며 `pnpm lint:fsd`(Steiger)로 검사합니
 같은 배치도를 여러 탭에서 열어도 변경을 잃지 않게 맞춥니다(`entities/plan/api/plan-sync.ts`).
 
 - `savePlan`·`deletePlan`은 저장한 뒤 `BroadcastChannel('v-plans')`로 `{ type, id, updatedAt }`를 알립니다. 같은 채널 객체가 보낸 메시지는 자기에게 오지 않으므로 탭마다 채널 하나를 씁니다.
-- 편집 화면은 자기가 마지막으로 불러오거나 저장한 `updatedAt`보다 늦은 저장을 받으면, 저장하지 않은 변경(저장에 실패한 변경 포함)·저장 중인 요청·끌기가 없을 때만 최신 내용으로 바꿉니다(`EditorSession.replaceWith`). 화면 위치와 선택은 두고 되돌리기 기록과 찍던 축척 점은 비웁니다. 불러온 내용을 다시 저장하지 않도록 자동 저장의 비교 기준도 맞춥니다.
+- 편집 화면은 자기가 마지막으로 불러오거나 저장한 `updatedAt`보다 늦은 저장을 받으면 최신 내용으로 바꿉니다(`EditorSession.replaceWith`). 단, 저장하지 않은 변경(저장 실패 포함)·저장 중인 요청·끌기가 없을 때만입니다. 화면 위치와 선택은 두고 되돌리기 기록과 찍던 축척 점은 비우며, 불러온 내용을 다시 저장하지 않게 자동 저장의 비교 기준도 맞춥니다.
 - 바빠서 미룬 동기화는 저장이 끝나거나 끌기가 끝나면(옮기지 않고 놓아도) 다시 합니다(`hasGesture`는 반응형).
 - `updatedAt`은 변경을 캡처한 때가 아니라 저장소에 쓰는 때의 시각입니다. 늦게 쓴 쪽이 늦은 시각을 가져 다른 탭이 그 저장을 받아들입니다.
 - 자동 저장 타이머는 내용이 바뀔 때만 다시 겁니다. 숨김·닫힘 때의 즉시 저장은 타이머를 먼저 지워 같은 내용을 두 번 쓰지 않습니다.
-- 자동 저장의 비교 문자열(`planFingerprint`)에서 저장 시각과 내 제품 정의(`customEntries`)는 뺍니다. 정의는 공용 등록 Map에서 오므로, 다른 탭에서 고친 정의를 다시 읽는 것만으로 이 탭의 옛 배치를 저장해 다른 탭의 배치를 덮지 않게 합니다. 정의는 배치가 바뀌어 저장할 때 함께 담기고, 첫 화면 미리보기는 저장소의 최신 정의로 그립니다.
+- 자동 저장의 비교 문자열(`planFingerprint`)에서 저장 시각과 내 제품 정의(`customEntries`)는 뺍니다. 정의는 공용 등록 Map에서 오므로, 다른 탭이 고친 정의를 다시 읽기만 해도 이 탭의 옛 배치가 저장되어 다른 탭의 배치를 덮는 일을 막습니다. 정의는 배치가 바뀌어 저장할 때 함께 담기고, 첫 화면 미리보기는 저장소의 최신 정의로 그립니다.
 - 양쪽에서 동시에 고치면 나중에 저장한 쪽이 남고, 다른 쪽이 그 내용을 불러옵니다.
 - 삭제를 받으면 "배치도가 삭제되었습니다" 화면을 보여 줍니다. 저장하지 않은 변경이 있으면 그 탭의 저장이 배치도를 되살립니다.
 - 탭이 다시 보이거나(`visibilitychange`) 뒤로 가기 캐시에서 돌아오면(`pageshow`) 저장 시각을 비교해 놓친 변경을 불러옵니다. 화면이 숨겨질 때는 기다리던 자동 저장을 바로 합니다(휴대폰에서 앱을 바꾼 뒤 정리되어도 남게).
@@ -94,7 +94,10 @@ Feature-Sliced Design v2.1을 따르며 `pnpm lint:fsd`(Steiger)로 검사합니
 
 - 백업 파일은 `{ format: 'v-backup', version: 1, exportedAt, plans, products }`입니다(`entities/plan/model/backup.ts`). 첫 화면 "전체 백업"이 저장소의 모든 배치도(평면도 이미지 포함)와 내 제품을 담습니다. 배치도가 없어도 내 제품이 있으면 버튼이 있고, 내 제품을 읽지 못하면 빠진 백업이 되므로 내려받지 않습니다.
 - 내려받은 파일은 언제나 다시 가져올 수 있어야 하므로, 가져오기 한도(파일당 배치도 500개, 256MB)를 넘으면 `splitBackup`이 배치도를 빠짐없이 여러 파일(`v-backup-<날짜>-1.json` …)로 나눕니다. 내 제품은 첫 파일에 담습니다.
-- "JSON 불러오기"는 `parseImportFile`로 백업 파일인지 배치도 파일인지 가립니다. 배치도 파일은 지금처럼 새 배치도로 열고, 백업은 배치도마다 배치도 파일과 같은 검사(`parsePlanData`)를 거쳐 새 id로 추가합니다(마지막으로 고친 순서를 지키도록 저장 시각은 그대로). 잘못된 배치도·내 제품은 건너뛰고 수를 알립니다. 배치도는 500개, 내 제품은 500개까지 한 번에 가져오고, 파일은 256MB까지 읽습니다. 날짜로 쓸 수 없거나 미래인 저장 시각은 지금으로 바꾸고(목록의 날짜 서식이 멈추지 않게), 파일을 읽기 전에 잠가 같은 파일을 빨리 또 골라도 한 번만 가져옵니다.
+- "JSON 불러오기"는 `parseImportFile`로 백업 파일인지 배치도 파일인지 가립니다. 배치도 파일은 새 배치도로 열고, 백업은 배치도마다 같은 검사(`parsePlanData`)를 거쳐 새 id로 추가합니다(마지막으로 고친 순서를 지키도록 저장 시각은 그대로).
+  - 잘못된 배치도·내 제품은 건너뛰고 수를 알립니다. 한 번에 배치도 500개·내 제품 500개, 파일은 256MB까지입니다.
+  - 날짜로 쓸 수 없거나 미래인 저장 시각은 지금으로 바꿉니다(목록의 날짜 서식이 멈추지 않게).
+  - 파일을 읽기 전에 잠가 같은 파일을 빨리 또 골라도 한 번만 가져옵니다.
 - 저장은 배치도와 내 제품 저장소를 한 트랜잭션으로 묶어(`restoreBackup`), 내 제품이 한도를 넘거나 저장 공간이 모자라면 아무것도 저장하지 않습니다.
 - 복제(`copyPlan`)는 배치도를 통째로 복사해 새 id와 "<이름> 사본"(60자 안)을 붙입니다.
 
@@ -102,14 +105,16 @@ Feature-Sliced Design v2.1을 따르며 `pnpm lint:fsd`(Steiger)로 검사합니
 
 - 거리 재기는 `FloorPlan`의 화면 도구라 저장하지 않고 되돌리기 기록에도 남지 않습니다. 켜면 포인터를 누를 때 물건을 잡지 않고(캡처 단계에서 전파와 기본 동작을 막아 초점·선택도 바뀌지 않음) 점만 찍습니다. 5cm 격자, Shift면 그대로. 두 번째 손가락은 받지 않습니다. 축척 맞추기를 시작하면 꺼집니다.
 - 키보드로는 도면 왼쪽 위의 십자선 버튼(안내 글자 상자)을 씁니다. 키보드로 켜면 이 버튼으로 초점이 가고, 방향키로 십자선을 10cm(Shift 1cm)씩 옮기며 Enter·Space로 점을 찍습니다. Esc로 끝내면 켜기 버튼으로 초점이 돌아갑니다. 포인터는 이 버튼을 지나쳐 도면을 직접 누릅니다.
-- 그림 저장(`renderPlanImage`)은 미리보기(`PlanPreview`, 물건 이름 포함)를 화면 밖에 잠깐 그려 계산된 스타일을 요소마다 `style`로 옮긴 SVG를 캔버스에 그려 PNG로 만듭니다. 그림 안에서는 웹 글꼴을 받지 못해 운영체제 글꼴을 씁니다. 1cm에 2px로 그려 2배 해상도로 저장하고, 긴 변은 4096px까지입니다. X-ray는 방 바깥까지 치수를 그리므로 여백을 20cm로 넓힙니다(평소 8cm).
+- 그림 저장(`renderPlanImage`)은 미리보기(`PlanPreview`, 물건 이름 포함)를 화면 밖에 잠깐 그리고, 계산된 스타일을 요소마다 `style`로 옮긴 SVG를 캔버스에 그려 PNG로 만듭니다. 그림 안에서는 웹 글꼴을 받지 못해 운영체제 글꼴을 씁니다. 1cm에 2px(2배 해상도), 긴 변 4096px까지이고, X-ray는 방 바깥까지 치수를 그리므로 여백을 20cm로 넓힙니다(평소 8cm).
 
 ## 내 제품 등록
 
 - 직접 등록한 제품은 IndexedDB의 `custom-products` 저장소에 두고, 카탈로그 조회(`getCatalogEntry`)는 내장 카탈로그 다음에 등록 제품을 찾습니다. 등록 제품은 `SvelteMap`에 있어 고치면 이미 놓은 물건의 그림과 점검이 바로 바뀝니다.
 - 배치도를 저장할 때 쓰인 등록 제품의 정의를 `customEntries`로 함께 담습니다. 파일과 공유 링크를 받은 쪽은 이 정의로 제품을 등록해 엽니다. 이미 같은 id의 정의가 있으면 덮지 않아, 내가 고친 최신 정의가 옛 사본에 밀리지 않습니다.
 - 층·분류·받침 여부는 사용자가 아니라 종류(`KIND_PRESETS`)가 정하고, 파일에서 온 값도 종류에서 다시 계산합니다.
-- 등록 목록만 옮길 때는 `{ format: 'v-custom-products', version: 1, products }` 형식의 JSON을 씁니다(`stringifyCustomProducts`, `parseCustomProductsFile`). 배치도 파일을 넣으면 그 안의 `customEntries`를 꺼냅니다. 사용자가 고른 파일이므로 같은 id는 파일 내용으로 바꾸고, 잘못된 항목은 건너뛴 수를 알립니다. 저장은 한 트랜잭션으로 해서 일부만 저장되지 않습니다(`saveCustomProducts`). 내 제품은 브라우저마다 500개(`CUSTOM_PRODUCT_LIMIT`)까지 두며, 등록이나 가져오기로 이 수를 넘으면 `CustomProductLimitError`로 아무것도 저장하지 않습니다. 그래서 내보낸 파일은 항상 다시 가져올 수 있습니다.
+- 등록 목록만 옮길 때는 `{ format: 'v-custom-products', version: 1, products }` 형식의 JSON을 씁니다(`stringifyCustomProducts`, `parseCustomProductsFile`). 배치도 파일을 넣으면 그 안의 `customEntries`를 꺼냅니다.
+  - 사용자가 고른 파일이므로 같은 id는 파일 내용으로 바꾸고, 잘못된 항목은 건너뛴 수를 알립니다. 저장은 한 트랜잭션이라 일부만 저장되지 않습니다(`saveCustomProducts`).
+  - 내 제품은 브라우저마다 500개(`CUSTOM_PRODUCT_LIMIT`)까지입니다. 등록·가져오기로 넘으면 `CustomProductLimitError`로 아무것도 저장하지 않으므로, 내보낸 파일은 항상 다시 가져올 수 있습니다.
 
 ## 물건 목록
 
@@ -118,12 +123,12 @@ Feature-Sliced Design v2.1을 따르며 `pnpm lint:fsd`(Steiger)로 검사합니
 
 ## 글꼴
 
-My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제목은 Cormorant Upright(영문)와 Diphylleia(한글), 본문은 IBM Plex Sans KR, 라벨·치수는 IBM Plex Mono(영문·숫자)와 나눔고딕코딩(한글)입니다. `src/app/styles/global.css`의 `--font-display`·`--font-sans`·`--font-mono`가 영문 글꼴, 한글 글꼴, 운영체제 대체 글꼴 순서입니다.
+My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합이고, 글꼴별 쓰는 곳·굵기·라이선스는 [README의 웹 폰트 표](../README.md#웹-폰트)에 있습니다. `src/app/styles/global.css`의 `--font-display`·`--font-sans`·`--font-mono`가 영문 글꼴, 한글 글꼴, 운영체제 대체 글꼴 순서입니다.
 
 - 영문 글꼴은 Fontsource 패키지(`@fontsource/cormorant-upright` latin 400·500, `@fontsource/ibm-plex-mono` 400·500)를 `+layout.svelte`가 불러옵니다. 글꼴 이름은 `'Cormorant Upright'`입니다.
 - 한글 글꼴 셋은 저장소에 넣어 제공합니다. 원본(woff2로 줄인 것)과 라이선스는 `scripts/fonts/<글꼴>/`, 설정은 `scripts/fonts/config.json`에 있습니다(Diphylleia 400을 500으로 선언, IBM Plex Sans KR 400·500, 나눔고딕코딩 400). 원본은 모두 google/fonts의 TTF입니다.
 - `pnpm fonts`가 글꼴마다 두 가지를 만듭니다.
-  - `src/app/styles/fonts/<글꼴>.css`, `<글꼴>/<글꼴>-<굵기>-ui.woff2`: 소스(`.ts` 문자열, `.svelte`, JSON)에 쓰인 한글·기호만 담은 파일입니다. 본문 글꼴 IBM Plex Sans KR은 앞에 영문 글꼴이 없어 영문·숫자도 직접 그리므로 `config.json`의 `"ascii": true`로 소스에 쓰인 ASCII도 담습니다(1.4.2, 빼면 흔한 영문·숫자마다 조각을 받아 서비스 워커가 저장하지 않은 조각 때문에 오프라인에서 대체 글꼴로 떨어졌음). `+layout.svelte`가 불러와 첫 화면과 함께 받습니다.
+  - `src/app/styles/fonts/<글꼴>.css`, `<글꼴>/<글꼴>-<굵기>-ui.woff2`: 소스(`.ts` 문자열, `.svelte`, JSON)에 쓰인 한글·기호만 담은 파일로, `+layout.svelte`가 불러와 첫 화면과 함께 받습니다. 본문 글꼴 IBM Plex Sans KR은 앞에 영문 글꼴이 없어 영문·숫자도 직접 그리므로 `config.json`의 `"ascii": true`로 소스의 ASCII도 담습니다(1.4.2. 빼면 영문·숫자 조각을 서비스 워커가 저장하지 못해 오프라인에서 대체 글꼴로 떨어짐).
   - `static/fonts/<글꼴>-rest.css`, `<글꼴>/<글꼴>-<굵기>-<번호>.woff2`: 나머지 글자를 Google Fonts 한국어 글꼴과 같은 글자 묶음으로 나눈 조각입니다. `attachRestFonts`가 페이지를 다 받고 1초 뒤 한가할 때 글꼴마다 붙이고, 브라우저는 화면에 쓴 글자(사용자가 입력한 제품 이름 등)가 든 조각만 받습니다.
 - 화면 글자를 바꾸면 `pnpm fonts`를 다시 실행합니다. 빠진 글자가 있으면 `src/app/styles/fonts.test.ts`가 실패합니다(`.svelte`도 Svelte 파서로 마크업 글자·문자열만 세고 주석은 세지 않습니다). 원본 글꼴을 바꾸면 `pnpm fonts --all`로 조각까지 다시 만듭니다.
 - 한글은 쓰는 굵기만 둡니다. 화면의 굵기는 500까지만 쓰고(HUD 개편), 그보다 굵게 쓰면 브라우저가 500을 굵게 합성합니다.
@@ -149,7 +154,8 @@ My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제�
 | `e2e`    | `test:e2e`(`pnpm check e2e -- --project=…`로 프로젝트를 고름) | e2e 2개(화면 흐름 / 시각·Storybook) |
 | `perf`   | `size`·`lhci`                                                 | perf(build 결과물을 다시 씀)        |
 
-- **빌드 시간:** 패키지(pnpm 저장소), `node_modules/.vite`·`node_modules/.cache`(Storybook)·`.svelte-kit`, Playwright 브라우저를 GitHub Actions 캐시에 둡니다(토큰이 필요한 원격 캐시는 쓰지 않음). 같은 브랜치에 다시 푸시하면 이전 실행을 취소하고(`concurrency`), Markdown·`docs/`만 바뀌면 돌지 않습니다. 빌드는 한 번만 하고 E2E·Lighthouse는 그 결과물(`build/`, `storybook-static/`, `.svelte-kit/output/`)을 받아 씁니다.
+- **빌드 시간:** 패키지(pnpm 저장소), `node_modules/.vite`·`node_modules/.cache`(Storybook)·`.svelte-kit`, Playwright 브라우저를 GitHub Actions 캐시에 둡니다(토큰이 필요한 원격 캐시는 쓰지 않음). 같은 브랜치에 다시 푸시하면 이전 실행을 취소합니다(`concurrency`). 빌드는 한 번만 하고 E2E·Lighthouse는 그 결과물(`build/`, `storybook-static/`, `.svelte-kit/output/`)을 받아 씁니다.
+- **도는 때:** PR마다 돌고 `main` 병합 뒤에는 다시 돌지 않습니다(배포는 `deploy.yml`). Markdown·`docs/`만 바뀐 PR은 `changes` 잡이 나머지를 건너뛰게 해 필수 검사 `check`가 바로 통과합니다. 쇼핑몰 동기화(`gear-sync.yml`)는 동기화 브랜치를 같은 워크플로로 검사합니다.
 - **리포트:** 커버리지 표(전체와 로직 계층 파일)를 잡 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다. 실패할 때만 Playwright HTML 리포트·차이 이미지, 커버리지 HTML, Lighthouse 결과를 7일 보관합니다.
 - **커버리지:** `@vitest/coverage-v8`. 전체 기준선은 1.4.3 도입 때 값(문장 86%, 분기 74%, 함수 87%, 줄 87%) 아래로 내려가지 않게 하고, 로직 계층(점검·전력·케이블 계산 `analysis.ts`, 직렬화 `serialize.ts`·`guards.ts`·`backup.ts`, 공유 링크 `share-link.ts`, 저장 `plans-db.ts`·`plan-sync.ts`)은 파일마다 네 지표 모두 80% 이상이어야 합니다. 기준을 올리는 것은 괜찮지만 내리지 않습니다.
 - **시각 회귀:** `e2e/visual.spec.ts`가 첫 화면·편집·X-ray·공유 보기·없는 주소를 데스크톱(1280×800)·모바일(390×844)로, `e2e/storybook/stories.spec.ts`가 스토리마다 찍어 기준 이미지와 비교합니다. 애니메이션을 멈추고 동작 줄이기·밝은 테마를 고정하며 글꼴을 다 받은 뒤 찍습니다. 글자 그리기가 운영체제마다 달라 Linux에서만 비교하고, 기준 이미지는 CI와 같은 Playwright 공식 Docker 이미지(`pnpm test:visual:update`, macOS는 colima)로 만듭니다. colima는 홈 폴더만 연결하므로 저장소가 홈 폴더 아래에 있어야 합니다.
@@ -158,7 +164,11 @@ My First Gear 쇼핑몰의 HUD 개편(1.2.0)과 같은 조합입니다. 큰 제�
 
 ## 배포
 
-Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물(`build/`)을 배포합니다(2026-12-06 Vercel에서 옮김). `main`에 병합하면 `.github/workflows/deploy.yml`이 빌드해 `wrangler pages deploy`로 올립니다. 배치도 편집 주소는 `static/_redirects`의 `/plans/* /spa 200`으로 `spa.html`을 내려 주고, 없는 주소는 Pages가 같은 내용의 `404.html`을 404 상태로 내려 줘 앱의 오류 화면이 뜹니다. 응답 헤더는 `static/_headers`입니다. 규칙을 바꾸면 `npx wrangler pages dev build`로 확인합니다.
+환경·점검 목록·되돌리기·미리보기는 [배포 문서](DEPLOYMENT.md)에 있고, 여기에는 주소 규칙과 응답 헤더만 적습니다.
+
+- 배치도 편집 주소는 `static/_redirects`의 `/plans/* /spa 200`으로 `spa.html`을 내려 줍니다.
+- 없는 주소는 Pages가 같은 내용의 `404.html`을 404 상태로 내려 줘 앱의 오류 화면이 뜹니다.
+- 응답 헤더는 `static/_headers`입니다. 규칙을 바꾸면 `npx wrangler pages dev build`로 확인합니다.
 
 | 경로                                                        | 헤더                                                                                                                                                                                                                                                   |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -188,7 +198,9 @@ Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물(`build/`)을 배
   - 개발 서버(`pnpm dev`)에서는 요청을 가로채지 않습니다.
 - E2E가 서비스 워커가 맡은 뒤 오프라인으로 바꿔 첫 화면·편집 화면이 열리고 고친 내용이 남는지 확인합니다.
 - 실행 중에 부르는 바깥 주소가 없습니다(쇼핑몰 피드는 `gear-sync` 워크플로가 받아 둔 스냅샷 `shop-feed.ts`만 쓰고 받기에 실패하면 스냅샷을 그대로 둠, Sentry는 `VITE_SENTRY_DSN`이 있을 때만, 원격 이미지·글꼴·분석 없음). `.env` 없이 받아서 실행해도 모든 화면이 뜹니다.
-- `e2e/offline.spec.ts`는 localhost 밖 요청을 모두 끊은 채 같은 둘러보기(첫 화면, 예시 배치도 편집, 카탈로그 전체 펼치기·검색, X-ray, 그림 저장, 점검, 공유 링크 열기, 손상된 공유 링크, 없는 주소, 평면도 이미지 축척 맞추기, 전체 백업·복원)를 두 번 합니다. 한 번은 서비스 워커 없는 처음 방문, 한 번은 서비스 워커가 저장한 뒤 네트워크를 모두 끊은 다시 방문입니다. 화면마다 내용·axe·글꼴(받다 실패한 글꼴 없음)을 보고, 바깥 요청과 실패한 같은 출처 파일 요청이 하나도 없는지 봅니다. 오프라인 첫 방문 인트로도 따로 봅니다.
+- `e2e/offline.spec.ts`는 localhost 밖 요청을 모두 끊은 채 같은 둘러보기를 두 번 합니다(서비스 워커 없는 처음 방문, 서비스 워커가 저장한 뒤 네트워크를 모두 끊은 다시 방문). 오프라인 첫 방문 인트로도 따로 봅니다.
+  - 둘러보는 곳: 첫 화면, 예시 배치도 편집, 카탈로그 전체 펼치기·검색, X-ray, 그림 저장, 점검, 공유 링크 열기, 손상된 공유 링크, 없는 주소, 평면도 이미지 축척 맞추기, 전체 백업·복원.
+  - 보는 것: 화면마다 내용·axe·글꼴(받다 실패한 글꼴 없음), 바깥 요청과 실패한 같은 출처 파일 요청 0건.
 - 남은 한계: 사용자가 입력한 드문 한글(화면 글자 파일에 없는 글자)은 온라인일 때 한 번 받은 조각만 저장되므로, 처음부터 오프라인이면 운영체제 한글 글꼴로 보입니다(글자는 그대로 보임).
 
 ## 저장 공간 보호
@@ -204,7 +216,10 @@ Cloudflare Pages 프로젝트 `v-ryushin01`에 정적 결과물(`build/`)을 배
 
 ## 품질 예산
 
-- **번들 크기:** `pnpm size`가 전체 JS 135 kB, CSS 42 kB(gzip)를 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 모든 조각의 합계라 지연 로딩으로는 줄지 않습니다. 0.12.0에서 오프라인·탭 동기화·백업·그림 저장·거리 재기로 115 kB를 넘어 120 kB로 올렸습니다(화면별 첫 로딩은 첫 화면 약 88 kB, 편집 약 87 kB로 Lighthouse 100점 그대로). 1.2.0에서 쇼핑몰 제품 스냅샷(놓을 수 있는 카테고리 85개만)과 가져오기 코드로 117 → 122 kB가 되어 125 kB로 올렸습니다. 1.7.0에서 쇼핑몰이 신상품을 더해 받는 제품이 88 → 167개(스냅샷 gzip 3.8 → 6.6 kB)가 되며 129 kB로 한도를 넘어, 매일 동기화로 늘어날 몫까지 두고 135 kB로 올렸습니다(유신 승인).
+- **번들 크기:** `pnpm size`가 전체 JS 135 kB, CSS 42 kB(gzip)를 넘으면 실패합니다(`.size-limit.json`). 모든 조각의 합계라 지연 로딩으로는 줄지 않습니다. 한도를 올린 경위:
+  - 0.12.0: 오프라인·탭 동기화·백업·그림 저장·거리 재기로 115 kB를 넘어 120 kB로(화면별 첫 로딩은 첫 화면 약 88 kB, 편집 약 87 kB로 Lighthouse 100점 그대로).
+  - 1.2.0: 쇼핑몰 제품 스냅샷(놓을 수 있는 카테고리 85개만)과 가져오기 코드로 117 → 122 kB가 되어 125 kB로.
+  - 1.7.0: 쇼핑몰 신상품으로 받는 제품이 88 → 167개(스냅샷 gzip 3.8 → 6.6 kB)가 되며 129 kB로 한도를 넘어, 매일 동기화로 늘어날 몫까지 두고 135 kB로(유신 승인).
 - **Lighthouse:** `pnpm lhci`가 첫 화면과 공유 화면이 데스크톱 기준 성능 90·접근성 100·권장 사항 95·SEO 90점(공유 화면은 noindex라 SEO 제외), LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 3번씩 재서 확인합니다. 기준은 `lighthouserc.json`에 있습니다.
 
 Svelte 컴파일러의 접근성 경고는 `eslint-plugin-svelte`의 `svelte/valid-compile`과 `svelte-check`가 이미 검사합니다.
@@ -226,7 +241,3 @@ Svelte 컴파일러의 접근성 경고는 `eslint-plugin-svelte`의 `svelte/val
 ## 의존성 갱신 (Dependabot)
 
 `.github/dependabot.yml`이 npm 패키지는 매주 부 버전·패치를 한 PR로 묶어 올리고, GitHub Actions는 매달 올립니다. 주 버전은 따로 PR이 열리므로 변경 내역을 확인하고 CI가 통과할 때만 병합합니다.
-
-## PR 미리보기 배포
-
-PR 미리보기 배포는 없습니다. `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 이 Mac에서 `npx wrangler pages deploy build --project-name v-ryushin01 --branch <브랜치>`로 올립니다.
