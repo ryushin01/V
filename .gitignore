@@ -29,3 +29,6 @@ vite.config.ts.timestamp-*
 /coverage
 *storybook.log
 .lighthouseci
+
+# Storybook이 실행하며 만드는 잠금 파일
+.storybook/storybook.lock
