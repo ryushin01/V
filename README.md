@@ -78,7 +78,7 @@
 | 보안       | CSP(해시 방식), 보안 응답 헤더                                                                                                      |
 | 모니터링   | Sentry(DSN이 있을 때만), web-vitals                                                                                                 |
 | 오프라인   | 서비스 워커(SvelteKit `$app/service-worker`), 웹 앱 매니페스트, BroadcastChannel(탭 동기화)                                         |
-| 문서·배포  | Storybook 10, GitHub Actions, Cloudflare Pages(정적 배포)                                                                           |
+| 문서·배포  | Storybook 11, GitHub Actions, Cloudflare Pages(정적 배포)                                                                           |
 
 ## 시작하기
 
