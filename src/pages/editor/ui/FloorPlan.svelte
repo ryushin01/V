@@ -552,9 +552,9 @@
 					{#if b}
 						<g class="dimension measure-line" data-testid="measure-line">
 							<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-							<text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - size / 2} font-size={size}
-								>{measured} cm</text
-							>
+							<text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - size / 2} font-size={size}>
+								{measured} cm
+							</text>
 						</g>
 					{/if}
 					{#each measurePoints as point, index (index)}
@@ -579,18 +579,18 @@
 							x2={dimensions.cx}
 							y2={session.room.depth}
 						/>
-						<text x={dimensions.left / 2} y={dimensions.cy - size / 2}
-							>{Math.round(dimensions.left)}</text
-						>
-						<text x={selectedBounds.maxX + dimensions.right / 2} y={dimensions.cy - size / 2}
-							>{Math.round(dimensions.right)}</text
-						>
-						<text x={dimensions.cx + size / 2} y={dimensions.top / 2}
-							>{Math.round(dimensions.top)}</text
-						>
-						<text x={dimensions.cx + size / 2} y={selectedBounds.maxY + dimensions.bottom / 2}
-							>{Math.round(dimensions.bottom)}</text
-						>
+						<text x={dimensions.left / 2} y={dimensions.cy - size / 2}>
+							{Math.round(dimensions.left)}
+						</text>
+						<text x={selectedBounds.maxX + dimensions.right / 2} y={dimensions.cy - size / 2}>
+							{Math.round(dimensions.right)}
+						</text>
+						<text x={dimensions.cx + size / 2} y={dimensions.top / 2}>
+							{Math.round(dimensions.top)}
+						</text>
+						<text x={dimensions.cx + size / 2} y={selectedBounds.maxY + dimensions.bottom / 2}>
+							{Math.round(dimensions.bottom)}
+						</text>
 					</g>
 				{/if}
 			</g>
@@ -630,50 +630,60 @@
 			>
 				{measured === null ? '두 점을 찍어 거리를 잽니다' : `${measured} cm`} · Esc로 마침
 			</button>
-			<span id={measureHelpId} class="sr-only"
-				>방향키로 십자선을 10cm씩, Shift와 함께 1cm씩 옮기고 Enter로 점을 찍습니다.</span
-			>
+			<span id={measureHelpId} class="sr-only">
+				방향키로 십자선을 10cm씩, Shift와 함께 1cm씩 옮기고 Enter로 점을 찍습니다.
+			</span>
 		{/if}
 		<!-- 확대·축소·전체 보기·이동 버튼: 마우스 없이도 화면 조작을 할 수 있게 합니다. -->
 		<div class="controls" role="group" aria-label="화면 조작">
-			<Button size="sm" aria-label="축소" title="축소" onclick={() => view.zoomCenter(1 / 1.25)}
-				><Icon name="minus" /></Button
-			>
+			<Button size="sm" aria-label="축소" title="축소" onclick={() => view.zoomCenter(1 / 1.25)}>
+				<Icon name="minus" />
+			</Button>
 			<output class="measure" aria-label="화면 배율">{view.zoomPercent}%</output>
-			<Button size="sm" aria-label="확대" title="확대" onclick={() => view.zoomCenter(1.25)}
-				><Icon name="plus" /></Button
-			>
+			<Button size="sm" aria-label="확대" title="확대" onclick={() => view.zoomCenter(1.25)}>
+				<Icon name="plus" />
+			</Button>
 			<Button
 				size="sm"
 				aria-label="방 전체 보기"
 				title="방 전체 보기"
-				onclick={() => view.fit(session.room.width, session.room.depth)}><Icon name="fit" /></Button
+				onclick={() => view.fit(session.room.width, session.room.depth)}
 			>
+				<Icon name="fit" />
+			</Button>
 			<span class="divider" aria-hidden="true"></span>
 			<Button
 				size="sm"
 				aria-label="화면을 왼쪽으로 이동"
 				title="왼쪽으로 이동"
-				onclick={() => view.panBy(PAN_STEP, 0)}><Icon name="left" /></Button
+				onclick={() => view.panBy(PAN_STEP, 0)}
 			>
+				<Icon name="left" />
+			</Button>
 			<Button
 				size="sm"
 				aria-label="화면을 위로 이동"
 				title="위로 이동"
-				onclick={() => view.panBy(0, PAN_STEP)}><Icon name="up" /></Button
+				onclick={() => view.panBy(0, PAN_STEP)}
 			>
+				<Icon name="up" />
+			</Button>
 			<Button
 				size="sm"
 				aria-label="화면을 아래로 이동"
 				title="아래로 이동"
-				onclick={() => view.panBy(0, -PAN_STEP)}><Icon name="down" /></Button
+				onclick={() => view.panBy(0, -PAN_STEP)}
 			>
+				<Icon name="down" />
+			</Button>
 			<Button
 				size="sm"
 				aria-label="화면을 오른쪽으로 이동"
 				title="오른쪽으로 이동"
-				onclick={() => view.panBy(-PAN_STEP, 0)}><Icon name="right" /></Button
+				onclick={() => view.panBy(-PAN_STEP, 0)}
 			>
+				<Icon name="right" />
+			</Button>
 			<span class="divider" aria-hidden="true"></span>
 			<Button
 				size="sm"
@@ -681,8 +691,10 @@
 				aria-pressed={measuring}
 				aria-label="거리 재기"
 				title="거리 재기 (두 점을 누릅니다)"
-				onclick={toggleMeasure}><Icon name="ruler" /></Button
+				onclick={toggleMeasure}
 			>
+				<Icon name="ruler" />
+			</Button>
 			<label class="toggle"><input type="checkbox" bind:checked={showCables} /> 케이블</label>
 		</div>
 	</div>

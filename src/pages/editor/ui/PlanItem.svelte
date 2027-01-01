@@ -97,9 +97,9 @@
 </g>
 <!-- 이름 글자는 물건 회전과 상관없이 똑바로 보이도록 그룹 밖에 그립니다. -->
 {#if namePoint}
-	<text class="name" x={namePoint.x} y={namePoint.y} font-size={LABEL_FONT_PX / scale}
-		>{item.name}</text
-	>
+	<text class="name" x={namePoint.x} y={namePoint.y} font-size={LABEL_FONT_PX / scale}>
+		{item.name}
+	</text>
 {/if}
 
 <style>

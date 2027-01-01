@@ -92,8 +92,9 @@
 							variant="danger"
 							aria-label={`${name} 되돌리기`}
 							onclick={() => session.removeCutout(cutout.id)}
-							><Icon name="trash" size={16} /> 되돌리기</Button
 						>
+							<Icon name="trash" size={16} /> 되돌리기
+						</Button>
 					</fieldset>
 				</li>
 			{/each}
@@ -103,8 +104,10 @@
 		<Button
 			size="sm"
 			disabled={session.freeCorners.length === 0}
-			onclick={() => session.addCutout()}><Icon name="plus" size={16} /> 모서리 잘라내기</Button
+			onclick={() => session.addCutout()}
 		>
+			<Icon name="plus" size={16} /> 모서리 잘라내기
+		</Button>
 	</div>
 
 	<!-- 문·창문: 벽·위치·폭을 고칩니다. 번호를 붙여(문 1, 창문 2) 스크린리더가 구분하게 합니다. -->
@@ -169,19 +172,24 @@
 						variant="danger"
 						aria-label={`${name} 삭제`}
 						onclick={() => session.removeOpening(opening.id)}
-						><Icon name="trash" size={16} /> 삭제</Button
 					>
+						<Icon name="trash" size={16} /> 삭제
+					</Button>
 				</fieldset>
 			</li>
 		{/each}
 	</ul>
 	<div class="actions">
-		<Button size="sm" disabled={!session.canAddOpening} onclick={() => session.addOpening('door')}
-			><Icon name="plus" size={16} /> 문</Button
+		<Button size="sm" disabled={!session.canAddOpening} onclick={() => session.addOpening('door')}>
+			<Icon name="plus" size={16} /> 문
+		</Button>
+		<Button
+			size="sm"
+			disabled={!session.canAddOpening}
+			onclick={() => session.addOpening('window')}
 		>
-		<Button size="sm" disabled={!session.canAddOpening} onclick={() => session.addOpening('window')}
-			><Icon name="plus" size={16} /> 창문</Button
-		>
+			<Icon name="plus" size={16} /> 창문
+		</Button>
 	</div>
 </section>
 

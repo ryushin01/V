@@ -55,9 +55,9 @@
 	<a {href} class={['btn', variant, size, className, arrow && 'has-arrow']}>{@render content()}</a>
 {:else}
 	<!-- class에 배열을 주면 Svelte가 거짓 값(false, undefined)을 빼고 공백으로 이어 줍니다. -->
-	<button {type} class={['btn', variant, size, className, arrow && 'has-arrow']} {...rest}
-		>{@render content()}</button
-	>
+	<button {type} class={['btn', variant, size, className, arrow && 'has-arrow']} {...rest}>
+		{@render content()}
+	</button>
 {/if}
 
 <style>
