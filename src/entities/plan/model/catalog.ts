@@ -424,11 +424,6 @@ export function registerCustomEntries(entries: readonly CatalogEntry[] = [], ove
 	}
 }
 
-/** 내 제품 등록을 지웁니다. */
-export function unregisterCustomEntry(id: string) {
-	customById.delete(id);
-}
-
 // 기본 카탈로그를 id로 바로 찾기 위한 표입니다(한 번만 만듦).
 const byId = new Map(CATALOG.map((entry) => [entry.id, entry]));
 
