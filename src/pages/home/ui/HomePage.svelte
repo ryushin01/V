@@ -371,9 +371,9 @@
 				{#if plans.length > 0 || productCount > 0}
 					<Button onclick={exportBackup}><Icon name="download" size={16} /> 전체 백업</Button>
 				{/if}
-				<Button onclick={() => fileInput?.click()}
-					><Icon name="upload" size={16} /> JSON 불러오기</Button
-				>
+				<Button onclick={() => fileInput?.click()}>
+					<Icon name="upload" size={16} /> JSON 불러오기
+				</Button>
 			</div>
 		</div>
 		<LiveMessage message={importError} gap="1rem" />
@@ -428,9 +428,9 @@
 
 	<section class="closing" aria-labelledby="closing-heading" data-section="시작">
 		<h2 id="closing-heading" class="display-1" {@attach reveal}>옮기기 전에,<br />재 보세요.</h2>
-		<Button variant="primary" arrow onclick={() => openNewPlan(createEmptyPlan)}
-			>빈 방에서 시작하기</Button
-		>
+		<Button variant="primary" arrow onclick={() => openNewPlan(createEmptyPlan)}>
+			빈 방에서 시작하기
+		</Button>
 	</section>
 </main>
 

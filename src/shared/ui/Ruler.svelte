@@ -104,8 +104,9 @@
 		<path class="tick major" d={majorPath} />
 		{#each ticks.major as tick (tick.value)}
 			{#if axis === 'x'}
-				<text class="label" x={tick.position + (bare ? 0 : 4)} y={bare ? 28 : 24}>{tick.value}</text
-				>
+				<text class="label" x={tick.position + (bare ? 0 : 4)} y={bare ? 28 : 24}>
+					{tick.value}
+				</text>
 			{:else}
 				<text class="label" x="18" y={Math.max(tick.position + 4, 11)}>{tick.value}</text>
 			{/if}

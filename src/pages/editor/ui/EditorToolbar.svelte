@@ -134,23 +134,32 @@
 			aria-label="되돌리기"
 			title="되돌리기"
 			disabled={!session.canUndo}
-			onclick={() => session.undo()}><Icon name="undo" /></Button
+			onclick={() => session.undo()}
 		>
+			<Icon name="undo" />
+		</Button>
 		<Button
 			size="sm"
 			aria-label="다시 하기"
 			title="다시 하기"
 			disabled={!session.canRedo}
-			onclick={() => session.redo()}><Icon name="redo" /></Button
+			onclick={() => session.redo()}
 		>
+			<Icon name="redo" />
+		</Button>
 		<Button size="sm" onclick={openShare}><Icon name="share" size={16} /> 공유</Button>
 		<Button size="sm" onclick={exportFile}><Icon name="download" size={16} /> 내보내기</Button>
-		<Button size="sm" disabled={drawing} onclick={exportImage}
-			><Icon name="image" size={16} /> 그림 저장</Button
+		<Button size="sm" disabled={drawing} onclick={exportImage}>
+			<Icon name="image" size={16} /> 그림 저장
+		</Button>
+		<Button
+			size="sm"
+			aria-label="단축키 안내"
+			title="단축키 안내"
+			onclick={() => (helpOpen = true)}
 		>
-		<Button size="sm" aria-label="단축키 안내" title="단축키 안내" onclick={() => (helpOpen = true)}
-			><Icon name="keyboard" /></Button
-		>
+			<Icon name="keyboard" />
+		</Button>
 		<XrayToggle />
 		<ThemeToggle />
 	</div>

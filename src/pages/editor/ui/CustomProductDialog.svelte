@@ -242,9 +242,9 @@
 			<figcaption class="measure">{preview.width} × {preview.depth} cm</figcaption>
 		</figure>
 		{#if !editing}
-			<label class="check"
-				><input type="checkbox" bind:checked={place} /> 등록하고 배치도에 놓기</label
-			>
+			<label class="check">
+				<input type="checkbox" bind:checked={place} /> 등록하고 배치도에 놓기
+			</label>
 		{/if}
 		<LiveMessage message={saveError} size="0.8125rem" />
 		<LiveMessage
@@ -263,9 +263,9 @@
 			{/if}
 		{/if}
 		<Button onclick={() => (open = false)}>취소</Button>
-		<Button variant="primary" type="submit" form="custom-product-form"
-			>{editing ? '저장' : '등록'}</Button
-		>
+		<Button variant="primary" type="submit" form="custom-product-form">
+			{editing ? '저장' : '등록'}
+		</Button>
 	{/snippet}
 </Dialog>
 

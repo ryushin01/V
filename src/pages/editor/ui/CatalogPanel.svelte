@@ -186,11 +186,11 @@
 				{#if entry.brand}<span class="brand">{entry.brand}</span>{/if}
 				{entry.name}
 			</span>
-			<span class="measure"
-				>{entry.width}×{entry.depth}{#if entry.dimsBasis === 'estimate'}<span class="estimate">
-						추정</span
-					>{/if}</span
-			>
+			<span class="measure">
+				{entry.width}×{entry.depth}{#if entry.dimsBasis === 'estimate'}<span class="estimate">
+						추정
+					</span>{/if}
+			</span>
 			<Icon name="plus" size={16} />
 			<span class="sr-only">배치도에 추가</span>
 		</button>
@@ -243,13 +243,13 @@
 			</ul>
 		{/if}
 		<div class="register">
-			<Button size="sm" onclick={() => openDialog(null)}
-				><Icon name="plus" size={16} /> 제품 등록</Button
-			>
+			<Button size="sm" onclick={() => openDialog(null)}>
+				<Icon name="plus" size={16} /> 제품 등록
+			</Button>
 			{#if mine.length > 0}
-				<Button size="sm" onclick={exportMine}
-					><Icon name="download" size={16} /> 파일로 내보내기</Button
-				>
+				<Button size="sm" onclick={exportMine}>
+					<Icon name="download" size={16} /> 파일로 내보내기
+				</Button>
 			{/if}
 			<input
 				bind:this={fileInput}
@@ -258,9 +258,9 @@
 				hidden
 				onchange={importMine}
 			/>
-			<Button size="sm" onclick={() => fileInput?.click()}
-				><Icon name="upload" size={16} /> 파일에서 가져오기</Button
-			>
+			<Button size="sm" onclick={() => fileInput?.click()}>
+				<Icon name="upload" size={16} /> 파일에서 가져오기
+			</Button>
 		</div>
 		<LiveMessage message={fileError} size="0.8125rem" gap="0.75rem" />
 		{#if fileNote}<p class="hint">{fileNote}</p>{/if}

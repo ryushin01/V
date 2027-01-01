@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.7.5 - 2027-01-01
+
+의존성 묶음을 올렸습니다(Dependabot #93·#94를 ryushin01 커밋으로 다시 만듦). 화면과 기능은 그대로입니다.
+
+- 의존성: SvelteKit 3.7.0, `@sveltejs/adapter-static` 4.0.2, `@sveltejs/vite-plugin-svelte` 7.4.0, prettier-plugin-svelte 4.2.0, svelte-check 4.8.2, Steiger 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0, globals 17.15.1, lint-staged 17.7.1, Stylelint 18.3.0, typescript-eslint 8.77.0, Vite 8.4.6, `@sentry/browser` 11.29.0
+- 보안: `minimatch` 덮어쓰기 하한을 11.0.31로 올림
+- 서식: prettier-plugin-svelte 4.2.0의 새 서식에 맞춰 Svelte 파일 11개의 줄바꿈만 바꿈(동작 같음)
+- 보안: 새로 알려진 경고에 맞춰 `ws` 8.23.4 이상으로 덮어씀
+
 ## 1.7.4 - 2026-12-25
 
 하위 의존성 `domutils`의 보안 경고 3건(높음 1·보통 2)을 고쳤습니다. 개발 도구에서만 쓰여 화면과 기능은 그대로입니다.

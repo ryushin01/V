@@ -55,9 +55,9 @@
 			쇼핑몰 판매가 {base.shop.price.toLocaleString('ko-KR')}원 ·
 			<!-- 다른 사이트(쇼핑몰) 주소라 앱 경로를 만드는 resolve()를 쓰지 않습니다. -->
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a href={shopProductUrl(base.shop.slug)} target="_blank" rel="noopener noreferrer"
-				>My-First-Gear에서 보기<span class="sr-only"> (새 창)</span></a
-			>
+			<a href={shopProductUrl(base.shop.slug)} target="_blank" rel="noopener noreferrer">
+				My-First-Gear에서 보기<span class="sr-only"> (새 창)</span>
+			</a>
 		</p>
 	{/if}
 
@@ -143,19 +143,19 @@
 
 	<div class="actions">
 		{#if !isWall}
-			<Button size="sm" onclick={() => session.rotate(item.id, -15)}
-				><Icon name="rotateLeft" size={16} /> 왼쪽 15°</Button
-			>
-			<Button size="sm" onclick={() => session.rotate(item.id, 15)}
-				><Icon name="rotateRight" size={16} /> 오른쪽 15°</Button
-			>
+			<Button size="sm" onclick={() => session.rotate(item.id, -15)}>
+				<Icon name="rotateLeft" size={16} /> 왼쪽 15°
+			</Button>
+			<Button size="sm" onclick={() => session.rotate(item.id, 15)}>
+				<Icon name="rotateRight" size={16} /> 오른쪽 15°
+			</Button>
 		{/if}
-		<Button size="sm" disabled={!session.canAddItem} onclick={() => session.duplicateItem(item.id)}
-			><Icon name="copy" size={16} /> 복제</Button
-		>
-		<Button size="sm" variant="danger" onclick={() => session.removeItem(item.id)}
-			><Icon name="trash" size={16} /> 삭제</Button
-		>
+		<Button size="sm" disabled={!session.canAddItem} onclick={() => session.duplicateItem(item.id)}>
+			<Icon name="copy" size={16} /> 복제
+		</Button>
+		<Button size="sm" variant="danger" onclick={() => session.removeItem(item.id)}>
+			<Icon name="trash" size={16} /> 삭제
+		</Button>
 	</div>
 </section>
 

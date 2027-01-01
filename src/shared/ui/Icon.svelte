@@ -77,5 +77,7 @@
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	aria-hidden="true"
-	focusable="false"><path d={PATHS[name]} /></svg
+	focusable="false"
 >
+	<path d={PATHS[name]} />
+</svg>
