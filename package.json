@@ -1,6 +1,6 @@
 {
 	"name": "v",
-	"version": "1.7.6",
+	"version": "1.7.7",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -35,8 +35,8 @@
 		"@lhci/cli": "^0.18.0",
 		"@playwright/test": "^1.66.1",
 		"@size-limit/file": "^14.3.0",
-		"@storybook/addon-a11y": "^10.6.8",
-		"@storybook/sveltekit": "^10.6.8",
+		"@storybook/addon-a11y": "^11.1.2",
+		"@storybook/sveltekit": "^11.1.2",
 		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
@@ -61,7 +61,7 @@
 		"sirv-cli": "^3.0.1",
 		"size-limit": "^14.3.0",
 		"steiger": "^0.11.0",
-		"storybook": "^10.6.8",
+		"storybook": "^11.1.2",
 		"stylelint": "^18.3.0",
 		"stylelint-config-html": "^2.0.0",
 		"stylelint-config-standard": "^41.1.0",
