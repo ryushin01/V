@@ -154,11 +154,6 @@ export function wallRange(room: RoomShape, wall: Wall): { start: number; end: nu
 	};
 }
 
-/** 벽 하나의 전체 길이입니다. */
-export function wallLength(room: Pick<RoomData, 'width' | 'depth'>, wall: Wall): number {
-	return wall === 'north' || wall === 'south' ? room.width : room.depth;
-}
-
 /** 문·창문 하나를 그리고 계산하는 데 쓰는 점들입니다. */
 export interface OpeningGeometry {
 	/** 벽에서 열린 구간의 시작점·끝점 */

@@ -38,7 +38,6 @@ export {
 	resolveEntry,
 	SPEC_KEYS,
 	SPEC_LIMITS,
-	unregisterCustomEntry,
 	WATTS_BASIS_LABELS
 } from './model/catalog';
 export { decodePlan, decodeShareHash, encodePlan } from './api/share-link';
@@ -65,7 +64,6 @@ export {
 	snapToWall,
 	WALL_LABELS,
 	WALLS,
-	wallLength,
 	wallRange
 } from './model/room';
 export { parsePlan, PLAN_FILE_MAX_BYTES, stringifyPlan } from './model/serialize';

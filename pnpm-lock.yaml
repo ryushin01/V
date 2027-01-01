@@ -193,8 +193,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@7.2.0))
       '@feature-sliced/steiger-plugin':
-        specifier: ^0.9.0
-        version: 0.9.0(typescript@6.0.3)(vitest@5.1.2)
+        specifier: ^0.10.0
+        version: 0.10.0(typescript@6.0.3)(vitest@5.1.2)
       '@lhci/cli':
         specifier: ^0.18.0
         version: 0.18.0(@types/node@26.6.12)(supports-color@7.2.0)
@@ -639,9 +639,6 @@ packages:
 
   '@feature-sliced/steiger-plugin@0.10.0':
     resolution: {integrity: sha512-JurWc8X0aNMDmATZk8rQWR4y3siU8IHq5KML9wFmxr5y/YwbouVnqDNGIAC2Gw6JANKox0YaExqFaSii00+Qkw==}
-
-  '@feature-sliced/steiger-plugin@0.9.0':
-    resolution: {integrity: sha512-C7x96jHaGGsxKckda9l0e44f4U+1YdjhYLJWc/eQtAG3UK5b8rTwKhffCg/0Zl09JsTCk1eDziDolVMb3j673g==}
 
   '@fontsource/cormorant-upright@5.3.1':
     resolution: {integrity: sha512-lfn5HO9A9+OhxPWSytGpJmjQJoY84a8RkAGnPLV3I/SmaGnDF0xjQ3tA0kDILE8FbkyVZaB4i2Y6jhL25CjdYw==}
@@ -3839,18 +3836,6 @@ snapshots:
       typescript: 5.9.3
 
   '@feature-sliced/steiger-plugin@0.10.0(typescript@6.0.3)(vitest@5.1.2)':
-    dependencies:
-      '@feature-sliced/filesystem': 3.1.1
-      '@steiger/toolkit': 0.2.4(vitest@5.1.2)
-      fastest-levenshtein: 1.0.16
-      pluralize: 8.0.0
-      tsconfck: 3.1.6(typescript@6.0.3)
-      web-tree-sitter: 0.26.13
-    transitivePeerDependencies:
-      - typescript
-      - vitest
-
-  '@feature-sliced/steiger-plugin@0.9.0(typescript@6.0.3)(vitest@5.1.2)':
     dependencies:
       '@feature-sliced/filesystem': 3.1.1
       '@steiger/toolkit': 0.2.4(vitest@5.1.2)
